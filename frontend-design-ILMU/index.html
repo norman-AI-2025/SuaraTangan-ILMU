@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuaraTangan — design concept (mock)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app" data-stage="welcome">
+  <button class="scrim" id="scrim" aria-label="Close menu"></button>
+
+  <!-- Left rail: the single navigation path -->
+  <aside class="rail" id="rail" aria-label="Conversation navigation">
+    <div class="rail-top">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✋</span><span class="brand-name">SuaraTangan</span></div>
+      <button class="icon-btn" id="railClose" aria-label="Close menu">✕</button>
+    </div>
+    <div class="rail-session">
+      <p class="session-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Ready</span></p>
+      <button class="btn btn-primary btn-block" id="railAction">New conversation</button>
+    </div>
+    <nav class="rail-nav">
+      <button data-nav="patientCapture"><span aria-hidden="true">📷</span> BIM to text</button>
+      <button data-nav="doctorVoice"><span aria-hidden="true">🎙</span> Doctor voice input</button>
+      <button data-nav="doctorText"><span aria-hidden="true">⌨</span> Doctor text input</button>
+      <button data-nav="quick"><span aria-hidden="true">✨</span> Quick messages</button>
+      <button data-nav="history"><span aria-hidden="true">🕘</span> History</button>
+    </nav>
+    <div class="rail-foot">
+      <button class="btn btn-quiet btn-block" id="endFromRail">End conversation</button>
+      <p class="mock-note">Design mock — nothing is connected.</p>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <header class="topbar">
+      <button class="icon-btn" id="railOpen" aria-label="Open menu">☰</button>
+      <span class="topbar-title" id="stageTitle">Welcome</span>
+      <span class="chip chip-mock">MOCK</span>
+    </header>
+
+    <section class="screen" id="screen" aria-live="polite"></section>
+
+    <div class="alert" id="alert" role="alert" hidden></div>
+  </main>
+</div>
+
+<!-- Demo switcher: jump straight to any screen -->
+<div class="demo-switch">
+  <button id="demoToggle" aria-expanded="false">Screens</button>
+  <div class="demo-list" id="demoList" hidden></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
