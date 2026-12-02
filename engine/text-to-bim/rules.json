@@ -1,0 +1,37 @@
+{
+  "version": "0.1.0-candidate",
+  "provenance": "Provisional reconstruction: the previously discussed 15 formulas were not available in the repository or conversation. Not linguistically validated BIM.",
+  "lexicons": {
+    "subject": {"i": "SAYA", "me": "SAYA", "you": "AWAK", "he": "DIA", "she": "DIA", "the patient": "PESAKIT"},
+    "owner": {"my": "SAYA", "your": "AWAK", "his": "DIA", "her": "DIA", "the patient's": "PESAKIT"},
+    "symptom": {"fever": "DEMAM", "a fever": "DEMAM", "cough": "BATUK", "a cough": "BATUK", "headache": "SAKIT-KEPALA", "a headache": "SAKIT-KEPALA", "stomach ache": "SAKIT-PERUT", "stomach pain": "SAKIT-PERUT", "a sore throat": "SAKIT-TEKAK", "sore throat": "SAKIT-TEKAK", "nausea": "LOYA", "dizziness": "PENING", "asthma": "ASMA", "pain": "SAKIT", "a cold": "SELESEMA"},
+    "body": {"head": "KEPALA", "stomach": "PERUT", "abdomen": "PERUT", "throat": "TEKAK", "back": "BELAKANG", "lower back": "PINGGANG", "chest": "DADA", "left arm": "LENGAN KIRI", "right arm": "LENGAN KANAN", "arm": "LENGAN", "leg": "KAKI", "skin": "KULIT", "eyes": "MATA", "mouth": "MULUT", "shoulder": "BAHU", "neck": "LEHER"},
+    "condition": {"swollen": "BENGKAK", "itchy": "GATAL", "painful": "SAKIT", "sore": "SAKIT", "weak": "LEMAH", "numb": "KEBAS", "bleeding": "DARAH KELUAR"},
+    "feeling": {"tired": "PENAT", "exhausted": "PENAT", "weak": "LEMAH", "dizzy": "PENING", "nauseous": "LOYA", "pregnant": "MENGANDUNG"},
+    "severity": {"mild": "RINGAN", "moderate": "SEDERHANA", "severe": "TERUK"},
+    "unit": {"minute": "MINIT", "minutes": "MINIT", "hour": "JAM", "hours": "JAM", "day": "HARI", "days": "HARI", "week": "MINGGU", "weeks": "MINGGU", "month": "BULAN", "months": "BULAN"},
+    "time": {"today": "HARI-INI", "yesterday": "SEMALAM", "last night": "MALAM SEMALAM", "this morning": "PAGI INI"},
+    "medicine": {"medicine": "UBAT", "the medicine": "UBAT", "this medicine": "UBAT INI", "the tablets": "PIL", "the cream": "KRIM"},
+    "action": {"rest": "REHAT", "sit down": "DUDUK", "stand up": "BERDIRI", "drink water": "AIR MINUM", "breathe slowly": "NAFAS PERLAHAN", "open your mouth": "MULUT BUKA"},
+    "quantity": {"one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "a": "1", "an": "1"}
+  },
+  "ambiguityPatterns": ["\\b(?:maybe|perhaps|might|possibly|or|sometimes)\\b", "\\b(?:it|they|this|that) (?:hurts|is|are)\\b", "\\bnot only\\b", "\\b(?:and|but|if|unless|because|although)\\b", "\\b(?:don't|do not|not) (?:think|know|believe)\\b"],
+  "grammarWords": ["have", "has", "had", "been", "having", "am", "is", "are", "was", "were", "feel", "feels", "hurts", "hurt", "in", "for", "since", "do", "does", "not", "no", "how", "long", "where", "when", "did", "start", "started", "please", "take", "apply", "to", "don't", "doesn't", "i'm", "i've", "you're", "you've"],
+  "formulas": [
+    {"id":"F01","name":"Subject symptom","validation":"required","patterns":["{subject} (?:have|has) {symptom}"],"order":["subject","symptom"],"markers":[]},
+    {"id":"F02","name":"Body condition","validation":"required","patterns":["{owner} {body} (?:is|are) {condition}"],"order":["owner","body","condition"],"markers":[]},
+    {"id":"F03","name":"Pain location","validation":"required","patterns":["{subject} (?:have|has) pain in (?:my |your |the )?{body}","{owner} {body} hurts"],"order":["subject?","owner?","body","=SAKIT"],"markers":[]},
+    {"id":"F04","name":"General body state","validation":"required","patterns":["{subject} (?:feel|feels|am|is|are) {feeling}"],"order":["subject","feeling"],"markers":[]},
+    {"id":"F05","name":"Symptom duration","validation":"required","patterns":["{subject} (?:have|has|have had|has had|have been having|has been having) {symptom} for {quantity} {unit}"],"order":["quantity","unit","subject","symptom"],"markers":[]},
+    {"id":"F06","name":"Symptom onset","validation":"required","patterns":["{subject} (?:have had|has had) {symptom} since {time}"],"order":["time","=SEJAK","subject","symptom"],"markers":[]},
+    {"id":"F07","name":"Symptom severity","validation":"required","patterns":["{subject} (?:have|has) (?:a )?{severity} {symptom}"],"order":["subject","symptom","severity"],"markers":[]},
+    {"id":"F08","name":"Negated symptom","validation":"required","patterns":["{subject} (?:do not|does not|don't|doesn't) have {symptom}","{subject} (?:have|has) no {symptom}"],"order":["subject","symptom","=TIDAK"],"markers":[{"kind":"negation","cue":"headshake","scope":"clause"}]},
+    {"id":"F09","name":"Negated body condition","validation":"required","patterns":["{owner} {body} (?:is|are) not {condition}"],"order":["owner","body","condition","=TIDAK"],"markers":[{"kind":"negation","cue":"headshake","scope":"clause"}]},
+    {"id":"F10","name":"Yes/no symptom question","validation":"required","patterns":["(?:do|does) {subject} have {symptom}"],"order":["subject","symptom"],"markers":[{"kind":"yes-no-question","cue":"raised-eyebrows","scope":"clause"}]},
+    {"id":"F11","name":"Location question","validation":"required","patterns":["where (?:does|do) {subject} (?:have pain|hurt)","where (?:is|are) {owner} pain"],"order":["subject?","owner?","=SAKIT","=MANA"],"markers":[{"kind":"wh-question","cue":"furrowed-eyebrows","scope":"clause"}]},
+    {"id":"F12","name":"Duration question","validation":"required","patterns":["how long (?:have|has) {subject} (?:had|been having) {symptom}"],"order":["subject","symptom","=BERAPA LAMA"],"markers":[{"kind":"wh-question","cue":"furrowed-eyebrows","scope":"clause"}]},
+    {"id":"F13","name":"Medical instruction","validation":"required","patterns":["(?:please )?{action}","(?:please )?take {medicine}","(?:please )?apply {medicine} to (?:your |the )?{body}"],"order":["=AWAK","body?","medicine?","action?","$verb"],"markers":[{"kind":"instruction","cue":"directive-expression","scope":"clause"}]},
+    {"id":"F14","name":"Prohibited action","validation":"required","patterns":["(?:please )?(?:do not|don't) {action}","(?:please )?(?:do not|don't) take {medicine}"],"order":["=AWAK","medicine?","action?","$verb","=JANGAN"],"markers":[{"kind":"prohibition","cue":"headshake","scope":"clause"}]},
+    {"id":"F15","name":"Onset question","validation":"required","patterns":["when did {owner} {symptom} start","when did {subject} start having {symptom}"],"order":["subject?","owner?","symptom","=MULA","=BILA"],"markers":[{"kind":"wh-question","cue":"furrowed-eyebrows","scope":"clause"}]}
+  ]
+}

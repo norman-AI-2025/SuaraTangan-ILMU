@@ -1,0 +1,58 @@
+/** One local command owns the frontend and, when needed, its Python inference service. */
+import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const children = [];
+let closing = false;
+function shutdown(code = 0) {
+  if (closing) return;
+  closing = true;
+  for (const child of children) if (child.exitCode === null) child.kill('SIGTERM');
+  const deadline = setTimeout(() => {
+    for (const child of children) if (child.exitCode === null) child.kill('SIGKILL');
+    process.exit(code);
+  }, 4000);
+  Promise.all(children.map(child => child.exitCode !== null || child.signalCode ? Promise.resolve() : new Promise(resolve => child.once('exit', resolve))))
+    .then(() => { clearTimeout(deadline); process.exit(code); });
+}
+process.on('SIGINT', () => shutdown());
+process.on('SIGTERM', () => shutdown());
+
+async function ready() {
+  try {
+    const response = await fetch('http://127.0.0.1:8765/api/bim/health', { signal: AbortSignal.timeout(1500) });
+    const data = await response.json();
+    return response.ok && data.ready && data.service === 'suara-tangan-bim';
+  } catch { return false; }
+}
+function launch(command, args) {
+  const child = spawn(command, args, { cwd: root, stdio: 'inherit' });
+  children.push(child);
+  child.on('error', error => { console.error(error.message); shutdown(1); });
+  return child;
+}
+try {
+  if (!await ready()) {
+    const python = process.env.BIM_PYTHON || path.join(root, 'ml', '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+    if (!existsSync(python)) throw new Error('Python environment missing. Set up ml/.venv using ml/requirements.txt, or set BIM_PYTHON to its interpreter path.');
+    console.log('Starting BIM recognition models…');
+    const backend = launch(python, ['ml/web_api.py']);
+    const deadline = Date.now() + 60000;
+    while (!await ready()) {
+      if (backend.exitCode !== null || backend.signalCode) throw new Error('BIM service exited. Check the Python error above and whether port 8765 is occupied.');
+      if (Date.now() >= deadline) throw new Error('BIM service did not become ready within 60 seconds.');
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
+    backend.once('exit', code => { if (!closing) { console.error('BIM service stopped.'); shutdown(code || 1); } });
+  } else console.log('Using the running BIM recognition service.');
+  console.log('BIM recognition ready. Open http://127.0.0.1:5173 and select Translate BIM to text.');
+  const preview = process.argv.includes('--preview');
+  const frontend = launch(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), ...(preview ? ['preview'] : []), '--host', '127.0.0.1']);
+  frontend.once('exit', code => shutdown(code || 0));
+} catch (error) {
+  console.error(error.message);
+  shutdown(1);
+}

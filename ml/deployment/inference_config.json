@@ -1,0 +1,34 @@
+{
+  "members": [
+    {
+      "name": "member_1",
+      "mode": "geometry",
+      "shape": [
+        64,
+        998
+      ],
+      "keras": "member_1.keras",
+      "tflite": "member_1.tflite",
+      "max_parity_error": 4.172325134277344e-07
+    },
+    {
+      "name": "member_2",
+      "mode": "geometry",
+      "shape": [
+        64,
+        998
+      ],
+      "keras": "member_2.keras",
+      "tflite": "member_2.tflite",
+      "max_parity_error": 2.384185791015625e-07
+    }
+  ],
+  "aggregation": "mean_probabilities",
+  "threshold": 0.5,
+  "base_cache_shape": [
+    64,
+    243
+  ],
+  "requires_original_extractor": true,
+  "select_tf_ops_may_be_required": true
+}
