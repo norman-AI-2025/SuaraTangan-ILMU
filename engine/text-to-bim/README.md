@@ -4,10 +4,24 @@ The candidate engine now also powers the web text-to-BIM workbench through
 [playback.mjs](playback.mjs). Its [asset manifest](avatar-manifest.json) covers all
 69 supplied avatar clips. `prototypePreviewAvailable` is separate from
 `readyForPlayback`: the former permits an explicitly unvalidated, doctor-reviewed
-preview with complete clips and no missing facial markers; the latter remains
+preview with complete clips and no missing concepts; the latter remains
 false. ILMU can propose a catalogue entry or a dictionary-only composition, but
 cannot bypass missing assets, source/paraphrase validation or doctor review. The original standalone API
 and fifteen provisional formulas remain unchanged.
+
+## Manual question marker
+
+Question intent is carried **manually**: every question (formula or ILMU
+semantic path) signs a dedicated `QUESTION` avatar clip first, before the
+clause content — e.g. `Do you have a fever?` → `QUESTION AWAK DEMAM`.
+This replaces facial-cue gating: a single-clip-per-word avatar cannot raise
+eyebrows per sentence, so the question signal lives in the hands. Negation
+works the same way — `TIDAK` is already a manual sign, so negated sentences
+play. Non-manual markers (raised-eyebrows, headshake, directive expression)
+are kept as **review annotations** shown to the confirming doctor; they no
+longer block playback. Until the `QUESTION` clip is added to the manifest, all
+questions correctly report it as a missing asset and stay blocked — recording
+and registering that one clip activates the whole question register.
 
 ## ILMU-powered semantic translation
 

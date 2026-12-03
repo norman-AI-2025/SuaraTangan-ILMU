@@ -13,12 +13,12 @@ const examples = [
   ['F07', 'I have severe stomach pain.', ['SAYA', 'SAKIT-PERUT', 'TERUK']],
   ['F08', "I don't have a fever.", ['SAYA', 'DEMAM', 'TIDAK']],
   ['F09', 'My leg is not numb.', ['SAYA', 'KAKI', 'KEBAS', 'TIDAK']],
-  ['F10', 'Do you have a fever?', ['AWAK', 'DEMAM']],
-  ['F11', 'Where do you have pain?', ['AWAK', 'SAKIT', 'MANA']],
-  ['F12', 'How long have you had a headache?', ['AWAK', 'SAKIT-KEPALA', 'BERAPA', 'LAMA']],
+  ['F10', 'Do you have a fever?', ['QUESTION', 'AWAK', 'DEMAM']],
+  ['F11', 'Where do you have pain?', ['QUESTION', 'AWAK', 'SAKIT', 'MANA']],
+  ['F12', 'How long have you had a headache?', ['QUESTION', 'AWAK', 'SAKIT-KEPALA', 'BERAPA', 'LAMA']],
   ['F13', 'Please apply the cream to your skin.', ['AWAK', 'KULIT', 'KRIM', 'SAPU']],
   ['F14', 'Do not take this medicine.', ['AWAK', 'UBAT', 'INI', 'AMBIL', 'JANGAN']],
-  ['F15', 'When did your cough start?', ['AWAK', 'BATUK', 'MULA', 'BILA']],
+  ['F15', 'When did your cough start?', ['QUESTION', 'AWAK', 'BATUK', 'MULA', 'BILA']],
 ];
 for (const [id, sentence, gloss] of examples) test(`${id}: ${sentence}`, () => {
   const output = translate(sentence);

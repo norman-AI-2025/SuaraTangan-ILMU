@@ -31,10 +31,26 @@ test('every avatar can be looked up without unsafe semantic aliases', () => {
   assert.equal(output.prototypePreviewAvailable, false);
 });
 
-test('missing quantities, facial markers and vocabulary never become partial playback', () => {
-  for (const text of ['I have a fever for 12 days.', 'Do you have a fever?', 'I have a fever?', "I don't have a fever.", 'Take 500 mg twice daily.', 'I have malaria.', 'Maybe I have a fever.']) {
+test('missing quantities, vocabulary and unsupported signs never become partial playback', () => {
+  for (const text of ['I have a fever for 12 days.', 'I have malaria.', 'Maybe I have a fever.']) {
     assert.equal(translateLocal(text).prototypePreviewAvailable, false, text);
   }
+});
+
+test('negation is carried manually by TIDAK and no longer blocked by the headshake marker', () => {
+  const negated = translateLocal("I don't have a fever.");
+  assert.deepEqual(negated.gloss, ['SAYA', 'DEMAM', 'TIDAK']);
+  assert.ok(negated.nonManualMarkers.some(marker => marker.cue === 'headshake'));
+  assert.equal(negated.missingMarkers.length, 0);
+  assert.equal(negated.prototypePreviewAvailable, true);
+});
+
+test('questions carry the QUESTION sign first and stay blocked until its clip exists', () => {
+  const question = translateLocal('Do you have a fever?');
+  assert.deepEqual(question.gloss, ['QUESTION', 'AWAK', 'DEMAM']);
+  assert.ok(question.nonManualMarkers.some(marker => marker.cue === 'raised-eyebrows'));
+  assert.deepEqual(question.missingAssets, ['QUESTION', 'AWAK']);
+  assert.equal(question.prototypePreviewAvailable, false);
 });
 
 test('ILMU may select only known catalogue meanings and cannot erase explicit details', () => {

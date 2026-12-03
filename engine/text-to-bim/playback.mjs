@@ -10,9 +10,11 @@ const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[.!]$/, 
 export function planPlayback(result) {
   const missingAssets = [...new Set(result.gloss.filter(gloss => !byGloss.has(gloss)))];
   const clips = result.gloss.map(gloss => byGloss.get(gloss)).filter(Boolean);
-  const missingMarkers = result.nonManualMarkers ?? [];
+  // Non-manual markers are review annotations for the confirming doctor; with
+  // the QUESTION sign carrying intent manually, they no longer block playback.
+  const missingMarkers = [];
   return { ...result, clips, missingAssets, missingMarkers,
-    prototypePreviewAvailable: result.gloss.length > 0 && !missingAssets.length && !missingMarkers.length && !(result.missingConcepts ?? []).length,
+    prototypePreviewAvailable: result.gloss.length > 0 && !missingAssets.length && !(result.missingConcepts ?? []).length,
     readyForPlayback: false, validation: manifest.validation };
 }
 

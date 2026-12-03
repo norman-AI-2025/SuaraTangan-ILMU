@@ -14,6 +14,10 @@ for (const asset of assets) {
   signs.set(normalizeKey(asset.gloss), asset.gloss);
   signs.set(normalizeKey(asset.gloss.replaceAll('-', ' ')), asset.gloss);
 }
+// Reserved manual question marker: the avatar signs QUESTION before any
+// question content. The clip may not exist yet; it then reports as a missing
+// asset and blocks playback exactly like any other unavailable sign.
+signs.set('question', 'QUESTION');
 for (const category of ['subject', 'owner', 'symptom', 'body', 'condition', 'feeling', 'severity', 'unit', 'time', 'medicine', 'action']) {
   for (const [word, gloss] of Object.entries(rules.lexicons[category])) {
     const parts = gloss.split(' ').filter(part => availableGlosses.has(part));
@@ -126,8 +130,11 @@ function constructGloss(analysis) {
   }
   // Time scopes the whole message: sign it once, after every clause.
   if (todaySeen) gloss.push('HARI-INI');
+  // Question intent is carried manually: the QUESTION avatar sign is signed
+  // first, before the clause content. Facial cues are review annotations only.
   const intent = validIntent.has(analysis.intent) ? analysis.intent : 'statement';
   if (intent === 'question') {
+    gloss.unshift('QUESTION');
     markers.push({ kind: 'yes-no-question', cue: 'raised-eyebrows', scope: 'clause' });
   } else if (intent === 'instruction') {
     markers.push({ kind: 'instruction', cue: 'directive-expression', scope: 'clause' });
@@ -280,7 +287,7 @@ export async function translateSemantic(text, extract) {
 /** The constrained vocabulary ILMU receives: signs, subjects, actions, grammar. */
 export function semanticVocabulary() {
   return {
-    signs: assets.map(({ gloss, en }) => ({ id: gloss, meaning: en })),
+    signs: [{ id: 'QUESTION', meaning: 'question marker (signs first)' }, ...assets.map(({ gloss, en }) => ({ id: gloss, meaning: en }))],
     subjects: [...validSubjectGloss],
     actions: Object.keys(predicateGloss),
     connectors: ['and', 'because'],

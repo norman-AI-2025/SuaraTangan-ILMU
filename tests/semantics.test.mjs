@@ -63,14 +63,15 @@ test('multiple symptoms in one message combine through the clause grammar', () =
   assert.deepEqual(both.gloss, ['SAYA', 'ADA', 'DEMAM', 'DAN', 'AWAK', 'BATUK']);
 });
 
-test('questions keep their intent and polarity can never be flipped by the model', () => {
+test('questions carry the QUESTION sign first and polarity can never be flipped by the model', () => {
   const question = interpretSemantics('Awak perlukan x-ray?', analysis({
     intent: 'question', meaning: 'Do you need an x-ray?',
     clauses: [{ subject: 'AWAK', action: 'PERLU', signs: [{ sign: 'SINAR-X', quantity: null }], negated: false, connector: null, time: null }],
   }));
-  assert.deepEqual(question.gloss, ['AWAK', 'PERLU', 'SINAR-X']);
+  assert.deepEqual(question.gloss, ['QUESTION', 'AWAK', 'PERLU', 'SINAR-X']);
   assert.ok(question.nonManualMarkers.some(marker => marker.kind === 'yes-no-question'));
-  assert.equal(question.prototypePreviewAvailable, false, 'facial cues block playback');
+  assert.deepEqual(question.missingAssets, ['QUESTION', 'AWAK']);
+  assert.equal(question.prototypePreviewAvailable, false, 'blocks until the QUESTION and AWAK clips exist');
 
   const negated = interpretSemantics('Saya tak perlukan pembedahan.', analysis({
     meaning: 'I do not need surgery.', polarity: 'negative',
@@ -164,7 +165,7 @@ test('the ILMU extractor is used only when local parsing fails and falls back on
 
 test('semantic vocabulary is complete and constrained to the manifest', () => {
   const vocabulary = semanticVocabulary();
-  assert.equal(vocabulary.signs.length, 69);
+  assert.equal(vocabulary.signs.length, 70);
   for (const sign of vocabulary.signs) {
     assert.ok(sign.id.length > 0);
     assert.ok(typeof sign.meaning === 'string' && sign.meaning.length > 0);
