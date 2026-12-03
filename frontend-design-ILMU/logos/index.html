@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuaraTangan — logo options</title>
+<style>
+  :root { --ink: #1c1c1c; --ink-soft: #4a4a4a; --ink-meta: #6b6b6b; --line: #d6d6d6; --panel: #f0f0f0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif; color: var(--ink);
+         background: radial-gradient(1100px 700px at 18% -12%, #e9e9e9 0%, transparent 55%), #dedede; padding: 40px 20px 80px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 34px; letter-spacing: -1.2px; margin: 0 0 6px; }
+  .lede { color: var(--ink-soft); font-size: 15px; margin: 0 0 34px; max-width: 60ch; line-height: 1.6; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fff; border: 1px solid #fff; border-radius: 24px; padding: 28px;
+          box-shadow: 0 10px 28px rgba(60,60,60,.13), 0 24px 60px rgba(60,60,60,.08); }
+  .card.dark { background: #0d0d0d; color: #fff; border-color: #222; }
+  .card h2 { margin: 0 0 4px; font-size: 21px; letter-spacing: -.5px; }
+  .card .desc { color: var(--ink-meta); font-size: 13.5px; line-height: 1.6; margin: 0 0 20px; min-height: 44px; }
+  .card.dark .desc { color: #b5b5b5; }
+  .sizes { display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+  .sizes figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+  .sizes figcaption { font-size: 11px; color: var(--ink-meta); font-weight: 700; }
+  .card.dark .sizes figcaption { color: #b5b5b5; }
+  img.s { width: 128px; height: 128px; }
+  img.m { width: 64px; height: 64px; }
+  img.xs { width: 32px; height: 32px; }
+  img.favicon { width: 16px; height: 16px; }
+  .lockup { display: flex; align-items: center; gap: 16px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .card.dark .lockup { border-color: #2a2a2a; }
+  .lockup img { width: 52px; height: 52px; }
+  .lockup .name { font-size: 24px; font-weight: 800; letter-spacing: -.8px; }
+  .lockup .tag { font-size: 12px; color: var(--ink-meta); font-weight: 600; letter-spacing: .4px; }
+  .footer { text-align: center; color: var(--ink-meta); font-size: 13px; margin-top: 34px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>SuaraTangan logo options</h1>
+  <p class="lede">Four concepts, each shown at app-icon size, sidebar size, favicon size, and in a wordmark lockup — on both light and dark surfaces. Files live in <code>frontend-design-ILMU/logos/</code>. Tell me which one you want (A–D), or what to change.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>A · Hand Bloom</h2>
+      <p class="desc">An open palm whose fingers bloom like a flower, with signal arcs radiating from the fingertips — hands as a source of communication.</p>
+      <div class="sizes">
+        <figure><img class="s" src="logos/logo-a-handbloom.svg" alt="A large"><figcaption>128px</figcaption></figure>
+        <figure><img class="m" src="logos/logo-a-handbloom.svg" alt="A medium"><figcaption>64px</figcaption></figure>
+        <figure><img class="xs" src="logos/logo-a-handbloom.svg" alt="A small"><figcaption>32px</figcaption></figure>
+        <figure><img class="favicon" src="logos/logo-a-handbloom.svg" alt="A favicon"><figcaption>16px</figcaption></figure>
+      </div>
+      <div class="lockup"><img src="logos/logo-a-handbloom.svg" alt=""><span><span class="name">SuaraTangan</span><br><span class="tag">BIM · Bahasa Isyarat Malaysia</span></span></div>
+    </section>
+
+    <section class="card dark">
+      <h2>B · Voice of Hands</h2>
+      <p class="desc">Sound bars (voice) held in an open hand (sign). The round badge version carries the app's "voice of hands" meaning most literally.</p>
+      <div class="sizes">
+        <figure><img class="s" src="logos/logo-b-voiceofhands.svg" alt="B large"><figcaption>128px</figcaption></figure>
+        <figure><img class="m" src="logos/logo-b-voiceofhands.svg" alt="B medium"><figcaption>64px</figcaption></figure>
+        <figure><img class="xs" src="logos/logo-b-voiceofhands.svg" alt="B small"><figcaption>32px</figcaption></figure>
+        <figure><img class="favicon" src="logos/logo-b-voiceofhands.svg" alt="B favicon"><figcaption>16px</figcaption></figure>
+      </div>
+      <div class="lockup"><img src="logos/logo-b-voiceofhands.svg" alt=""><span><span class="name">SuaraTangan</span><br><span class="tag">BIM · Bahasa Isyarat Malaysia</span></span></div>
+    </section>
+
+    <section class="card">
+      <h2>C · Sign Bubble</h2>
+      <p class="desc">A hand signing inside a chat tile. The strongest pure app-icon read — the shape survives even at 16px favicon size.</p>
+      <div class="sizes">
+        <figure><img class="s" src="logos/logo-c-signbubble.svg" alt="C large"><figcaption>128px</figcaption></figure>
+        <figure><img class="m" src="logos/logo-c-signbubble.svg" alt="C medium"><figcaption>64px</figcaption></figure>
+        <figure><img class="xs" src="logos/logo-c-signbubble.svg" alt="C small"><figcaption>32px</figcaption></figure>
+        <figure><img class="favicon" src="logos/logo-c-signbubble.svg" alt="C favicon"><figcaption>16px</figcaption></figure>
+      </div>
+      <div class="lockup"><img src="logos/logo-c-signbubble.svg" alt=""><span><span class="name">SuaraTangan</span><br><span class="tag">BIM · Bahasa Isyarat Malaysia</span></span></div>
+    </section>
+
+    <section class="card dark">
+      <h2>D · Gesture Mark</h2>
+      <p class="desc">An abstract one-stroke gesture ending in a fingertip dot — the most minimal and modern; ownable even without a literal hand.</p>
+      <div class="sizes">
+        <figure><img class="s" src="logos/logo-d-gesturemark.svg" alt="D large"><figcaption>128px</figcaption></figure>
+        <figure><img class="m" src="logos/logo-d-gesturemark.svg" alt="D medium"><figcaption>64px</figcaption></figure>
+        <figure><img class="xs" src="logos/logo-d-gesturemark.svg" alt="D small"><figcaption>32px</figcaption></figure>
+        <figure><img class="favicon" src="logos/logo-d-gesturemark.svg" alt="D favicon"><figcaption>16px</figcaption></figure>
+      </div>
+      <div class="lockup"><img src="logos/logo-d-gesturemark.svg" alt=""><span><span class="name">SuaraTangan</span><br><span class="tag">BIM · Bahasa Isyarat Malaysia</span></span></div>
+    </section>
+  </div>
+
+  <p class="footer">SuaraTangan · design concepts — pick one and it can be wired into the app rail, favicon, and loading screens.</p>
+</div>
+</body>
+</html>

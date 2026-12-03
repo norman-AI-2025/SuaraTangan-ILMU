@@ -2,7 +2,7 @@
 from types import SimpleNamespace as NS
 import unittest
 import numpy as np
-from hand_motion import MotionTracker, body_relative_hands
+from hand_motion import MotionTracker, body_relative_hands, resting_hands
 
 
 def landmark(x=.4,y=.4,visibility=1.): return NS(x=x,y=y,z=0.,visibility=visibility)
@@ -17,6 +17,41 @@ def detections(*,hands=True,pose=True,offset=0.,scale=1.):
 
 
 class HandMotionTests(unittest.TestCase):
+    def test_lowered_visible_hands_count_as_rest_when_hips_are_out_of_view(self):
+        tracker=MotionTracker(smoothing_seconds=0)
+        for t in np.arange(0,2,.1):
+            detected=self.resting_detection(t)
+            for i in (23,24): detected[1].pose_landmarks[0][i].visibility=0
+            self.assertEqual(resting_hands(detected),('left',))
+            observation=tracker.observe(detected,t)
+            if t>0:
+                self.assertTrue(observation.resting)
+                self.assertFalse(observation.moving)
+
+    def test_cropped_hips_do_not_classify_raised_hand_as_rest(self):
+        detected=self.resting_detection(0)
+        for i in (23,24): detected[1].pose_landmarks[0][i].visibility=0
+        for point in detected[0].hand_landmarks[0]: point.y=.4
+        self.assertEqual(resting_hands(detected),())
+
+    def test_lowered_visible_hands_finish_recording_without_disappearing(self):
+        from hand_motion import MotionObservation
+        from sequence_recorder import SequenceRecorder
+        recorder=SequenceRecorder(0,countdown_seconds=0,word_pause=1,finish_pause=2)
+        frame=np.zeros((16,16,3),dtype=np.uint8)
+        for t in np.arange(0,1,.1):
+            recorder.update(frame,MotionObservation(True,True,.3,.1,('left',)),t)
+        tracker=MotionTracker(smoothing_seconds=0)
+        for t in np.arange(1,3.5,.1):
+            detected=self.resting_detection(t)
+            for i in (23,24): detected[1].pose_landmarks[0][i].visibility=0
+            observation=tracker.observe(detected,t)
+            self.assertFalse(observation.hands_absent)
+            if recorder.update(frame,observation,t): break
+        self.assertIsNotNone(recorder.reason)
+        self.assertEqual(len(recorder.clips),1)
+        self.assertGreaterEqual(recorder.inactivity,2-1e-8)
+
     def resting_detection(self, t, *, speed=.08, finger=False):
         result=detections()
         for i in (11,12): result[1].pose_landmarks[0][i].y=.3

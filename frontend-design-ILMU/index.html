@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SuaraTangan — design concept (mock)</title>
-<link rel="stylesheet" href="styles.css">
+<title>SuaraTangan — BIM translation prototype</title>
+<link rel="stylesheet" href="/frontend-design-ILMU/styles.css">
 </head>
 <body>
 
@@ -14,31 +14,31 @@
   <!-- Left rail: the single navigation path -->
   <aside class="rail" id="rail" aria-label="Conversation navigation">
     <div class="rail-top">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">✋</span><span class="brand-name">SuaraTangan</span></div>
-      <button class="icon-btn" id="railClose" aria-label="Close menu">✕</button>
+      <div class="brand"><span class="brand-mark" id="brandMark"></span><span class="brand-name">SuaraTangan</span></div>
+      <button class="icon-btn rail-toggle" id="railToggle" aria-label="Minimize sidebar" aria-expanded="true" aria-controls="rail" title="Minimize sidebar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+      <button class="icon-btn" id="railClose" aria-label="Close menu"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="rail-session">
       <p class="session-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Ready</span></p>
       <button class="btn btn-primary btn-block" id="railAction">New conversation</button>
     </div>
     <nav class="rail-nav">
-      <button data-nav="patientCapture"><span aria-hidden="true">📷</span> BIM to text</button>
-      <button data-nav="doctorVoice"><span aria-hidden="true">🎙</span> Doctor voice input</button>
-      <button data-nav="doctorText"><span aria-hidden="true">⌨</span> Doctor text input</button>
-      <button data-nav="quick"><span aria-hidden="true">✨</span> Quick messages</button>
-      <button data-nav="history"><span aria-hidden="true">🕘</span> History</button>
+      <button data-nav="patientCapture"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg> BIM to text</button>
+      <button data-nav="doctorVoice"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg> Doctor voice input</button>
+      <button data-nav="doctorText"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></svg> Doctor text input</button>
+      <button data-nav="quick"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.9 2.6L22.5 19l-2.6.9L19 22.5l-.9-2.6L15.5 19l2.6-.9z"/></svg> Quick messages</button>
+      <button data-nav="history"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg> History</button>
     </nav>
     <div class="rail-foot">
       <button class="btn btn-quiet btn-block" id="endFromRail">End conversation</button>
-      <p class="mock-note">Design mock — nothing is connected.</p>
+      <p class="helper-note">Local BIM recognition · avatar preview · automatic ILMU assistance.</p>
     </div>
   </aside>
 
   <main class="stage">
     <header class="topbar">
-      <button class="icon-btn" id="railOpen" aria-label="Open menu">☰</button>
+      <button class="icon-btn" id="railOpen" aria-label="Open menu"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <span class="topbar-title" id="stageTitle">Welcome</span>
-      <span class="chip chip-mock">MOCK</span>
     </header>
 
     <section class="screen" id="screen" aria-live="polite"></section>
@@ -47,12 +47,23 @@
   </main>
 </div>
 
-<!-- Demo switcher: jump straight to any screen -->
-<div class="demo-switch">
-  <button id="demoToggle" aria-expanded="false">Screens</button>
-  <div class="demo-list" id="demoList" hidden></div>
-</div>
-
-<script src="app.js"></script>
+<script>
+// Surface any module error visibly so the design never shows a silent blank card.
+window.addEventListener('error', event => {
+  var target = document.getElementById('screen');
+  if (target && !target.childElementCount) {
+    target.innerHTML = '<div class="center-block"><h1>Script error</h1><p class="lede">' +
+      String(event.message).replace(/[<>]/g, '') + '</p></div>';
+  }
+});
+window.addEventListener('unhandledrejection', event => {
+  var target = document.getElementById('screen');
+  if (target && !target.childElementCount) {
+    target.innerHTML = '<div class="center-block"><h1>Script error</h1><p class="lede">' +
+      String(event.reason && event.reason.message || event.reason).replace(/[<>]/g, '') + '</p></div>';
+  }
+});
+</script>
+<script type="module" src="/frontend-design-ILMU/app.js"></script>
 </body>
 </html>

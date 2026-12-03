@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SuaraTangan logo E: Wave Hand">
+  <!-- The fingers ARE the sound wave: four equalizer-style bars of varying
+       height rise from an open palm, with a tilted thumb bar and emission
+       arcs. One mark, both meanings: a hand and a voice. -->
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="#0a0a0a"/>
+  <g fill="#ffffff">
+    <!-- palm -->
+    <rect x="22.5" y="42.5" width="27" height="12" rx="5.5"/>
+    <!-- fingers as waveform bars (uneven heights like real audio) -->
+    <rect x="23.5" y="33" width="5" height="14" rx="2.5"/>
+    <rect x="30.5" y="26.5" width="5" height="20.5" rx="2.5"/>
+    <rect x="37.5" y="30" width="5" height="17" rx="2.5"/>
+    <rect x="44.5" y="35.5" width="5" height="11.5" rx="2.5"/>
+    <!-- thumb: tilted bar reaching out -->
+    <rect x="13.5" y="38" width="5" height="11" rx="2.5" transform="rotate(28 16 43.5)"/>
+  </g>
+  <!-- sound emission arcs above the fingertips -->
+  <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".9">
+    <path d="M27.5 19.5a10.5 10.5 0 0 1 8-2.8"/>
+    <path d="M24.5 14.5a15.5 15.5 0 0 1 13.5-3.6"/>
+  </g>
+  <!-- fingertip pulse dot above the tallest bar -->
+  <circle cx="33" cy="19" r="2.6" fill="#ffffff"/>
+</svg>

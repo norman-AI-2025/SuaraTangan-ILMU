@@ -1,11 +1,12 @@
 export type Prediction = { label: string; en: string; ms: string; confidence: number };
 export type BimResult = {
   top_three: Prediction[]; low_confidence: boolean;
+  all_top_three?: Prediction[];
   members: { architecture: string; top_three: Prediction[] }[];
   quality?: { groups: Record<string, { detection_percent: number | null }> };
 };
 export type LandmarkOverlay = { id?: string; points: [number, number][]; edges: [number, number][]; color: string }[];
-export type BimSentence = { status: string; en: string; ms: string; clarification: string; groups: { body_ids: number[]; description_ids: number[] }[]; words: number[] };
+export type BimSentence = { status: string; en: string; ms: string; clarification: string; groups: { body_ids: number[]; description_ids: number[] }[]; words: number[]; languageSource?: string; languageStatus?: string };
 export type CaptureResponse = {
   positioned?: boolean;
   overlay?: LandmarkOverlay;

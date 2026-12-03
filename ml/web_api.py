@@ -13,6 +13,7 @@ from engine import Ensemble
 from extractor import Extractor
 from preview_tracking import PreviewTracker
 from sentence_engine import generate_sentence
+from ilmu_language import configuration, match_text, refine_sentence, compose_text, analyze_text
 from preview import HAND_EDGES, POSE_EDGES
 from positioning import correctly_framed
 from diagnostics import select_hands
@@ -138,6 +139,23 @@ class Handler(BaseHTTPRequestHandler):
         # A slow inference must not make the UI think that the service went offline.
         if self.command=='GET' and path[2:]==['health']:
             self.reply({'ready':True,'service':'suara-tangan-bim'}); return
+        # Language requests must never hold the recognition/session lock while
+        # waiting on a remote provider. No frames or session data go to ILMU.
+        if self.command=='GET' and path[2:]==['language','status']:
+            self.reply(configuration()); return
+        if self.command=='POST' and path[2:3]==['language']:
+            if size>100000: raise ValueError('Language request too large')
+            document=json.loads(body)
+            if not isinstance(document,dict): raise ValueError('Expected a JSON object')
+            if path[3:]==['match']:
+                self.reply(match_text(document)); return
+            if path[3:]==['semantics']:
+                self.reply(analyze_text(document)); return
+            if path[3:]==['compose']:
+                self.reply(compose_text(document)); return
+            if path[3:]==['refine']:
+                self.reply(refine_sentence(document)); return
+            self.reply({'error':'Not found'},404); return
         with self.server.bridge.lock:
             bridge=self.server.bridge
             bridge.expire()

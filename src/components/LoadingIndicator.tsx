@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import './loadingIndicator.css';
 
 /** Shared reflective-orb animation with a baked white background. */
 export function LoadingIndicator({ label = 'Loading…', progress, compact = false }: { label?: string; progress?: number; compact?: boolean }) {

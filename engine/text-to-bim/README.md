@@ -1,5 +1,70 @@
 # Standalone candidate Text-to-BIM engine
 
+The candidate engine now also powers the web text-to-BIM workbench through
+[playback.mjs](playback.mjs). Its [asset manifest](avatar-manifest.json) covers all
+69 supplied avatar clips. `prototypePreviewAvailable` is separate from
+`readyForPlayback`: the former permits an explicitly unvalidated, doctor-reviewed
+preview with complete clips and no missing facial markers; the latter remains
+false. ILMU can propose a catalogue entry or a dictionary-only composition, but
+cannot bypass missing assets, source/paraphrase validation or doctor review. The original standalone API
+and fifteen provisional formulas remain unchanged.
+
+## ILMU-powered semantic translation
+
+[semantics.mjs](semantics.mjs) adds a semantic architecture for natural input
+that the regex-based rules reject. ILMU receives the complete animation
+manifest, available vocabulary, and grammar constraints, and returns
+**structured semantic entities** — intent (statement/question/instruction),
+polarity, tense, and clauses with subject, action, signs, quantities,
+negation, connector, purpose and time — instead of a paraphrase that must
+re-parse identically. Those entities feed the local BIM grammar and animation
+construction engine (`constructGloss`), which assembles the gloss sequence and
+non-manual markers from verified concepts alone.
+
+A structured semantic validation layer (`interpretSemantics`) then checks,
+without requiring exact wording or identical regex parsing:
+
+- every reported sign ID exists in the manifest (hallucinated IDs block);
+- quantities in the source (digits and English/Malay number words) survive
+  into the analysis, and are 1-10 only;
+- negation and question intent match the source, in both directions;
+- severity and other unsupported clinical detail is reported, never dropped;
+- unsupported subjects, actions, connectors and tenses are rejected;
+- missing assets and facial markers still block playback (`planPlayback`).
+
+Synonyms, paraphrases and mixed English/Malay wording are accepted as long as
+the meaning-level entities are verified. The local translator remains the
+offline fallback and is always tried first; ILMU semantic extraction runs only
+for input the local rules cannot parse, and any extractor failure or unusable
+analysis falls back to the local draft, clearly labelled. Predefined complete
+phrase animations (e.g. `HELLO-AWAK-SAKIT-APA`) resolve before anything else.
+
+## Input-specific composition
+
+[composition.mjs](composition.mjs) adds finite present-tense constructions around
+the actual dictionary: subjects, need/want/can, take/go/have/feel/understand,
+explicit quantities, today, purpose, and conjunction/causal clauses. Examples:
+
+- `I need an x-ray and surgery.` → `SAYA PERLU SINAR-X DAN BEDAH`
+- `I can understand.` → `SAYA BOLEH FAHAM`
+- `Saya perlu sinar x dan pil.` → `SAYA PERLU SINAR-X DAN PIL`
+
+The `/api/bim/language/compose` endpoint sends the server-owned dictionary to ILMU.
+The model can use existing signs and phrases rather than only selecting one
+preset reply. Every ID must exist in the manifest. The client independently parses
+the entire source and returned paraphrase; both must produce the same gloss and
+marker sequence as the proposal. Unknown fragments, unsupported scope, changed
+numbers, missing clips and missing facial cues block the whole sentence. This
+expands supported constructions; it does not make arbitrary English/Malay or the
+resulting BIM grammar validated. A local draft remains available when ILMU is
+unavailable, clearly labelled on confirmation.
+
+For independently recognized literal noun lists, the source wording remains the
+caption. If ILMU returns exactly the verified list's signs but invents a subject
+or verb in its caption, that caption is discarded. Any changed sign, missing
+concept, number or question still blocks preview; a list is never upgraded into
+a diagnosis, possession statement or instruction.
+
 ```js
 import { translate, createTranslator } from './index.mjs';
 
@@ -8,7 +73,7 @@ const result = translate('I have had a fever for three days.');
 // status: 'requires_validation'; readyForPlayback: false
 ```
 
-Run `npm test` from the project root. Node 22.12+ supports the JSON import attributes used here. There are no runtime dependencies, network calls, patient storage, recognition changes or playback integration.
+Run `npm test` from the project root. Node 22.12+ supports the JSON import attributes used here. There are no runtime dependencies, network calls, patient storage, recognition changes or playback integration. The `/api/bim/language/semantics` endpoint (Python service) performs the ILMU extraction server-side; the browser supplies the constrained vocabulary and validates every returned entity locally.
 
 The previously discussed formulas were not supplied in this task or found in the repository. The fifteen patterns in [rules.json](./rules.json) are **provisional replacements**, not a claim to reproduce the earlier discussion or validated BIM grammar. Qualified BIM users must validate lexical choices, signing order, temporal constructions and facial/head markers before use. Gloss labels are notation, not verified animation asset IDs. Non-manual cues are review annotations, not facial animation commands.
 

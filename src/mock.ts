@@ -2,11 +2,11 @@ import type { BimSentence, Prediction } from './services/bimRecognition';
 
 export type Sender = 'doctor' | 'patient';
 export type InputMethod = 'sign' | 'voice' | 'text' | 'quick' | 'initial';
-export type ConversationMessage = { id: string; sender: Sender; text: string; at: string; input: InputMethod; confidence?: number; templateId?: string; playback: 'mock' | 'unavailable' | 'not-applicable' };
+export type ConversationMessage = { id: string; sender: Sender; text: string; at: string; input: InputMethod; confidence?: number; templateId?: string; playback: 'mock' | 'prototype' | 'unavailable' | 'not-applicable' };
 export type Template = { id: string; text: string; category: string; mockVideo: boolean };
 export type RecognitionMode = 'success' | 'incorrect' | 'low' | 'unsupported';
 export type SpeechMode = 'success' | 'incorrect' | 'unsupported' | 'denied';
-export type PatientCandidate = { text: string; confidence: number; source: 'mock' | 'model'; uncertain?: boolean; status: 'candidate' | 'low'; phraseReview?: { sentence: BimSentence; words: Prediction[] } };
+export type PatientCandidate = { text: string; confidence: number; source: 'mock' | 'model'; uncertain?: boolean; status: 'candidate' | 'low'; recognitionReview?: { sentence: BimSentence; clips: { alternatives: Prediction[]; error?: string }[] }; phraseReview?: { sentence: BimSentence; words: Prediction[] }; wordReview?: { sentence: BimSentence; words: Prediction[] } };
 
 const make = (category: string, mockVideo: boolean, texts: string[]): Template[] => texts.map((text, index) => ({ id: `${category.toLowerCase().replaceAll(' ', '-')}-${index}`, text, category, mockVideo }));
 export const templates: Template[] = [

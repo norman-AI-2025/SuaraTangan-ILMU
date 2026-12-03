@@ -16,12 +16,18 @@ def resting_hands(results):
     hands,pose,_=results
     if not pose.pose_landmarks: return ()
     points=pose.pose_landmarks[0]
-    anchors=[points[i] for i in (11,12,23,24)]
+    anchors=[points[i] for i in (11,12)]
     if any(float(getattr(p,'visibility',1) or 0)<.5 for p in anchors): return ()
-    shoulders=np.mean([p.y for p in anchors[:2]])
-    hips=np.mean([p.y for p in anchors[2:]])
-    if hips-shoulders<.15: return ()
-    lower_torso=shoulders+.65*(hips-shoulders)
+    shoulders=np.mean([p.y for p in anchors])
+    width=math.hypot(anchors[0].x-anchors[1].x, anchors[0].y-anchors[1].y)
+    if width<.05: return ()
+    hips=[points[i] for i in (23,24)]
+    hip_y=np.mean([p.y for p in hips])
+    # Seated camera framing often excludes the hips. A shoulder-scaled lower
+    # torso estimate still identifies lowered hands without requiring them.
+    visible_hips=all(float(getattr(p,'visibility',1) or 0)>=.5 for p in hips)
+    lower_torso=(shoulders+.65*(hip_y-shoulders) if visible_hips and hip_y-shoulders>=.15
+                 else shoulders+.9*width)
     return tuple(side for side,(_,hand) in select_hands(hands).items()
                  if np.mean([hand[i].y for i in REGIONS[0]])>=lower_torso)
 

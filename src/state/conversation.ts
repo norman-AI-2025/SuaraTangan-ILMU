@@ -23,6 +23,7 @@ type Action =
   | { type: 'PATIENT_RETRY' } | { type: 'PATIENT_CONFIRM' } | { type: 'VOICE_READY' }
   | { type: 'LISTENING' } | { type: 'TEXT_READY' } | { type: 'DRAFT'; text: string }
   | { type: 'DOCTOR_REVIEW'; method: 'voice' | 'text' }
+  | { type: 'AVATAR_PREVIEW_CONFIRMED'; text: string }
   | { type: 'DOCTOR_SEND'; template: Template; status: 'mock' | 'unavailable'; method: InputMethod }
   | { type: 'QUICK_OPEN' } | { type: 'QUICK_UNAVAILABLE'; text: string }
   | { type: 'PLAYBACK_DONE' } | { type: 'HISTORY_OPEN' } | { type: 'HISTORY_CLOSE' }
@@ -35,6 +36,7 @@ const message = (sender: 'doctor' | 'patient', text: string, input: InputMethod,
 
 function transition(state: ConversationState, action: Exclude<Action, { type: 'BACK' }>): ConversationState {
   switch (action.type) {
+    case 'AVATAR_PREVIEW_CONFIRMED': return ['doctorText', 'doctorConfirm'].includes(state.stage) && action.text.trim() ? { ...state, messages: [...state.messages, message('doctor', action.text, state.stage === 'doctorText' ? 'text' : state.draftMethod, 'prototype')] } : state;
     case 'START': return { ...initialState, stage: 'introduction', activeTemplate: initialQuestion };
     case 'INTRO_PLAY': return state.stage === 'introduction' ? { ...state, introPlaying: true } : state;
     case 'INTRO_DONE': return state.stage === 'introduction' ? { ...state, stage: 'direction', introPlaying: false, activeTemplate: initialQuestion } : state;

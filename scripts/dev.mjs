@@ -3,8 +3,16 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+// Explicit allowlist: these values are inherited only by the local backend.
+// Never expose an API key with a VITE_ prefix.
+const envFile = path.join(root, '.env.local');
+if (existsSync(envFile)) for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
+  const match = line.match(/^\s*(ILMU_API_KEY|ILMU_MODEL)\s*=\s*(.*?)\s*$/);
+  if (match && !process.env[match[1]]) process.env[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
+}
 const children = [];
 let closing = false;
 function shutdown(code = 0) {

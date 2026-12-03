@@ -1,0 +1,9 @@
+.glass-loader-copy { display: grid; gap: 10px; width: 100%; min-width: 180px; }
+.glass-loading-track { width: 100%; height: 6px; border-radius: 99px; overflow: hidden; background: #e1e1e1; }
+.glass-loading-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #747aab, #aab9d2, #788e85); transition: width .15s linear; }
+.glass-loading-indeterminate i { width: 35%; animation: conversion-progress-slide 1.4s ease-in-out infinite; }
+@keyframes conversion-progress-slide { from { transform: translateX(-100%); } to { transform: translateX(390%); } }
+@media (prefers-reduced-motion: reduce) {
+  .glass-loading-track i { transition: none; }
+  .glass-loading-indeterminate i { animation: none; width: 100%; opacity: .6; }
+}

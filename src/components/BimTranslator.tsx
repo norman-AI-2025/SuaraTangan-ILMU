@@ -20,6 +20,7 @@ export function BimTranslator({ stream, cameraError, onCandidate }: { stream: Me
   const [cameraReady, setCameraReady] = useState(false);
   const [fps, setFps] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [processingLabel, setProcessingLabel] = useState('Finishing your recording…');
   const [error, setError] = useState('');
   const [status, setStatus] = useState<CaptureResponse | null>(null);
   const [positioned, setPositioned] = useState(false);
@@ -110,7 +111,7 @@ export function BimTranslator({ stream, cameraError, onCandidate }: { stream: Me
     const run = ++generation.current;
     const current = () => generation.current === run;
     active.current = true; stopRequested.current = false;
-    setPhase('starting'); setError(''); setStatus(null); setProgress(0); onOverlay([]);
+    setPhase('starting'); setError(''); setStatus(null); setProgress(0); setProcessingLabel('Finishing your recording…'); onOverlay([]);
     if (session.current) releaseCapture(session.current);
     session.current = '';
     try {
@@ -143,6 +144,7 @@ export function BimTranslator({ stream, cameraError, onCandidate }: { stream: Me
         // Sample the latest frame, with one request in flight and no backlog.
         await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1000 / 60 - (performance.now() - began))));
       }
+      setPhase('processing'); setProcessingLabel('Finishing your recording…');
       const movie = await captured.finish();
       recording.current = null;
       if (!current()) return;
@@ -150,27 +152,39 @@ export function BimTranslator({ stream, cameraError, onCandidate }: { stream: Me
       const ranges = response?.capture_ranges;
       if (!response?.needs_samples || !ranges?.length || response.incomplete) throw new Error('No complete recording captured. Keep your hands visible and try again.');
       setPhase('processing'); onOverlay([]);
+      // Each clip has 64 acknowledged sample uploads and one recognition result;
+      // the last unit is the completed local sentence-composition request.
+      const totalWork = ranges.length * 65 + 1;
       let recognized: CaptureResponse | null = null;
       for (let clip = 0; clip < ranges.length; clip++) {
+        setProcessingLabel(`Preparing sign ${clip + 1} of ${ranges.length}…`);
         await uploadRecordedWord(movie, ranges[clip],
           frame => bimRequest(`sessions/${created.id}/sample?clip=${clip}`, frame), current,
-          count => setProgress(clip * 64 + count));
+          count => { if (current()) setProgress((clip * 65 + count) / totalWork); });
         if (!current()) return;
+        setProcessingLabel(`Recognizing sign ${clip + 1} of ${ranges.length}…`);
         recognized = await bimRequest<CaptureResponse>(`sessions/${created.id}/recognize?clip=${clip}`);
         if (!current()) return;
+        setProgress(((clip + 1) * 65) / totalWork);
       }
       // Compose only once every clip has been recognized. The session endpoint
       // uses the same sentence formula as webcam_test, including all word groups.
+      setProcessingLabel('Building your sentence…');
       const sentence = await bimRequest<BimSentence>(`sessions/${created.id}/compose`);
       if (!current()) return;
+      setProgress(1);
       const results = recognized?.outcomes?.flatMap(outcome => outcome.result ? [outcome.result] : []) ?? [];
       const confidence = results.length ? Math.min(...results.map(result => result.top_three[0].confidence)) : 0;
       const uncertain = results.some(result => result.low_confidence);
       if (sentence.status === 'candidate') {
-        onCandidate({ text: `${sentence.en} / ${sentence.ms}`, confidence, source: 'model', status: 'candidate', uncertain });
-      } else if (sentence.status === 'clarification' && sentence.groups?.length && results.length) {
-        onCandidate({ text: '', confidence, source: 'model', status: 'candidate', uncertain: true, phraseReview: { sentence, words: results.map(result => result.top_three[0]) } });
-      } else throw new Error(sentence?.clarification || 'The recording could not form a clear sentence. Please record again.');
+        onCandidate({ text: `${sentence.en} / ${sentence.ms}`, confidence, source: 'model', status: 'candidate', uncertain,
+          wordReview: { sentence, words: results.map(result => result.top_three[0]) } });
+      } else {
+        onCandidate({ text: '', confidence, source: 'model', status: 'low', uncertain: true,
+          recognitionReview: { sentence, clips: (recognized?.outcomes ?? []).map(outcome => ({
+            alternatives: [...new Map([...(outcome.result?.all_top_three ?? []), ...(outcome.result?.top_three ?? [])].map(word => [word.label, word])).values()], error: outcome.error,
+          })) } });
+      }
     } catch (cause) {
       if (current()) setError(cause instanceof Error ? cause.message : 'Capture failed. Please retry.');
     } finally {
@@ -180,6 +194,7 @@ export function BimTranslator({ stream, cameraError, onCandidate }: { stream: Me
   };
 
   return <div className="bim-translator">
+    <p className="bim-notice">Sign recognition and sentence conversion use the local Python API. No ILMU API key is needed for BIM to text.</p>
     <video ref={video} autoPlay playsInline muted className="capture-source" aria-hidden="true" onLoadedData={() => setCameraReady(true)} onEmptied={() => setCameraReady(false)} />
     <CameraStage stream={stream} recording={phase === 'recording'} cameraError={cameraError} overlay={overlay} positioningGuide positioned={positioned}>
       {phase === 'recording' && <div className="bim-camera-timer" aria-label="Recording timers">
@@ -188,7 +203,7 @@ export function BimTranslator({ stream, cameraError, onCandidate }: { stream: Me
         <span>Next word 1s · Stop 2s</span>
         <span>{status?.clips ?? 0} words · {cameraReady ? fps || Math.round(stream?.getVideoTracks()[0]?.getSettings().frameRate ?? 0) : 0} fps</span>
       </div>}
-      {busy && <div className="bim-processing-overlay"><LoadingIndicator label={phase === 'starting' ? 'Starting recording…' : 'Making your sentence…'} progress={phase === 'processing' ? Math.min(.95, progress / ((status?.capture_ranges?.length || status?.clips || 1) * 64) * .9) : undefined}/></div>}
+      {busy && <div className="bim-processing-overlay"><LoadingIndicator label={phase === 'starting' ? 'Starting recording…' : `${processingLabel} ${Math.round(progress * 100)}%`} progress={phase === 'processing' ? progress : undefined}/></div>}
     </CameraStage>
     <div className="bim-capture-actions">
       <span className="bim-camera-status" role="status" aria-live="polite">{busy ? phase === 'starting' ? 'Preparing your recording…' : 'Preparing your translation for review…' : phase === 'recording' ? status?.warning || 'Pause 1 second between words; 2 seconds to finish.' : !serviceChecked ? 'Connecting to recognition…' : !serviceReady ? 'Recognition is unavailable. Please try again shortly.' : !cameraReady ? 'Waiting for camera access…' : 'Ready to record your signs.'}</span>
