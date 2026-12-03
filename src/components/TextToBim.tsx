@@ -12,7 +12,7 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
   const [search, setSearch] = useState('');
   const [plan, setPlan] = useState<PlaybackPlan | null>(null);
   const [clips, setClips] = useState<Avatar[]>([]);
-  const [step, setStep] = useState<'input' | 'confirm' | 'playback'>('input');
+  const [step, setStep] = useState<'input' | 'confirm' | 'playback' | 'show-text'>('input');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [listening, setListening] = useState(false);
@@ -65,6 +65,15 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
     if (source === 'failed') setListening(false);
   };
   const visibleAssets = assets.filter(asset => `${asset.en} ${asset.gloss}`.toLowerCase().includes(search.toLowerCase()));
+  if (step === 'show-text') return <div className="bim-workbench">
+    <h2>Doctor’s written message</h2>
+    <p className="bim-live-message">{text}</p>
+    <div className="bim-live-controls">
+      <button onClick={() => setStep('confirm')}>Back to confirmation</button>
+      <button onClick={() => edit('')}>New message</button>
+      {onPatientResponse && <button onClick={onPatientResponse}>Start patient response</button>}
+    </div>
+  </div>;
   if (step === 'playback' && plan) return <div className="bim-workbench">
     <h2>BIM video playback</h2><p className="bim-live-message">{plan.interpretation}</p>
     <p className="bim-notice">Unvalidated avatar preview · Check the signs and meaning with a BIM reviewer.</p>
@@ -82,12 +91,15 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
       <div className="bim-gloss">{plan.gloss.map((gloss, i) => <span key={`${i}-${gloss}`}>{gloss}</span>)}</div>
       <p>Unvalidated avatar preview · Confirm that all details of your message are preserved.</p></>}>
     <div className="confirmation-blockers">
-      {!plan.gloss.length && <p role="status">{plan.status === 'ambiguous' ? 'The meaning is ambiguous. Clarify the words or split the message.' : 'No complete formula matches this wording. Edit your message.'}</p>}
-      {!!plan.unsupportedVocabulary?.length && <p>Unrecognized words: {plan.unsupportedVocabulary.join(', ')}</p>}
+      <p role="status">Translation status: {plan.translationStatus.replaceAll('_', ' ')}</p>
+      {plan.reviewReasons.map(reason => <p key={reason}>{reason}</p>)}
+      {!plan.prototypePreviewAvailable && <button type="button" onClick={() => setStep('show-text')}>Show original text to patient</button>}
+      {plan.timeApproximation && <p role="status">{plan.timeApproximation}</p>}
+      {!plan.gloss.length && !plan.missingConcepts?.length && <p role="status">{plan.status === 'ambiguous' ? 'The meaning is ambiguous. Clarify the words or split the message.' : 'No complete supported meaning was found. Edit your message or show the original text.'}</p>}
       {!!plan.missingAssets.length && <p role="status">Missing clips: {plan.missingAssets.join(', ')}. No partial sentence will play.</p>}
       {!!plan.missingMarkers.length && <p role="status">Required facial/head cues are unavailable: {plan.missingMarkers.map(marker => marker.cue).join(', ')}. Sentence preview is blocked.</p>}
       {!!plan.missingConcepts?.length && <p role="status">Meaning that cannot be fully conveyed: {plan.missingConcepts.join('; ')}</p>}
-      {plan.languageStatus && <p role="status">ILMU {plan.languageStatus.replaceAll('_', ' ')}. Showing the local composition for review.</p>}
+      {plan.languageStatus && <p role="status">ILMU {plan.languageStatus.replaceAll('_', ' ')}. Check the available draft or show the original message.</p>}
     </div>
   </TranslationConfirmation>;
   return <div className="bim-workbench">

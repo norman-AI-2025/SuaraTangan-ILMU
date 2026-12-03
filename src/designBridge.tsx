@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { useEffect, useState } from 'react';
+import type { Avatar } from '../engine/text-to-bim/playback.mjs';
+import { AvatarPlayer } from './components/AvatarPlayer';
 import { BimTranslator } from './components/BimTranslator';
 import { PhraseGroupEditor } from './components/PhraseGroupEditor';
 import { TextToBim } from './components/TextToBim';
@@ -9,6 +11,25 @@ import { openSignCamera, stopMediaStream } from './services/camera';
 import type { PatientCandidate } from './mock';
 import './components/translation.css';
 import './components/liveCapture.css';
+
+// This fixed opening uses supplied clips independently of translation vocabulary.
+const guidedClips: Avatar[] = [
+  { gloss: 'INI', file: 'connector2/Additional-BIM-ini.mp4', en: 'This', validation: 'unvalidated' },
+  { gloss: 'JURUBAHASA-ISYARAT', file: 'connector2/Additional-BIM-jurubahasa-isyarat.mp4', en: 'Sign language interpreter', validation: 'unvalidated' },
+  { gloss: 'SOALAN', file: 'connector2/Additional-BIM-soalan.mp4', en: 'Question', validation: 'unvalidated' },
+  { gloss: 'HELLO-AWAK-SAKIT-APA', file: 'Hello-Awak-Sakit-Apa-Relaxed-Idle.mp4', en: 'Hello, what hurts?', validation: 'unvalidated' },
+];
+
+export function mountGuidedOpening(element: HTMLElement, onContinue: () => void) {
+  const root = createRoot(element);
+  root.render(<div className="bim-workbench">
+    <h2>Guided conversation</h2>
+    <p className="bim-live-message" lang="ms">Ini jurubahasa isyarat. Soalan, awak sakit apa?</p>
+    <AvatarPlayer clips={guidedClips} autoPlay/>
+    <button type="button" className="btn btn-primary" onClick={onContinue}>Continue</button>
+  </div>);
+  return () => root.unmount();
+}
 
 function LivePatient({ onConfirmed }: { onConfirmed: (text: string) => void }) {
   const [stream, setStream] = useState<MediaStream | null>(null);

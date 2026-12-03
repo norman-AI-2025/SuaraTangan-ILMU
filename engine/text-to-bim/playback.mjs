@@ -1,20 +1,27 @@
 import manifest from './avatar-manifest.json' with { type: 'json' };
 import rules from './rules.json' with { type: 'json' };
+import { vocabulary } from './vocabulary.mjs';
 import { translate } from './index.mjs';
 
-export const assets = manifest.assets.map(([gloss, file, en]) => ({ gloss, file, en, validation: manifest.validation }));
+export const assets = vocabulary;
 const byGloss = new Map(assets.map(asset => [asset.gloss, asset]));
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[.!]$/, '').replace(/[-\s]+/g, ' ').trim();
 
 /** Exact names only: SAKIT is deliberately not aliased to KESAKITAN. */
-export function planPlayback(result) {
-  const missingAssets = [...new Set(result.gloss.filter(gloss => !byGloss.has(gloss)))];
-  const clips = result.gloss.map(gloss => byGloss.get(gloss)).filter(Boolean);
-  // Non-manual markers are review annotations for the confirming doctor; with
-  // the QUESTION sign carrying intent manually, they no longer block playback.
-  const missingMarkers = [];
-  return { ...result, clips, missingAssets, missingMarkers,
-    prototypePreviewAvailable: result.gloss.length > 0 && !missingAssets.length && !(result.missingConcepts ?? []).length,
+export function planPlayback(result, { addQuestionPrefix = true } = {}) {
+  const interrogative = result.nonManualMarkers.some(marker => /question/.test(marker.kind));
+  const content = interrogative && addQuestionPrefix
+    ? result.gloss.filter(sign => sign !== 'QUESTION') : result.gloss;
+  const gloss = interrogative && addQuestionPrefix && content.length ? ['QUESTION', ...content] : content;
+  const missingAssets = [...new Set(gloss.filter(sign => !byGloss.has(sign)))];
+  const clips = gloss.map(sign => byGloss.get(sign)).filter(Boolean);
+  const reviewReasons = [...(result.reviewReasons ?? [])];
+  const unsupported = missingAssets.length > 0 || (result.missingConcepts ?? []).length > 0;
+  const translationStatus = unsupported ? 'UNSUPPORTED'
+    : reviewReasons.length || result.status === 'ambiguous' ? 'REVIEW_REQUIRED'
+    : gloss.length ? 'SUPPORTED' : 'UNSUPPORTED';
+  return { ...result, gloss, clips, missingAssets, missingMarkers: [], reviewReasons, translationStatus,
+    prototypePreviewAvailable: translationStatus === 'SUPPORTED',
     readyForPlayback: false, validation: manifest.validation };
 }
 

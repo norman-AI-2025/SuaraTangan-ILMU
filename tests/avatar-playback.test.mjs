@@ -4,7 +4,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { assets, catalogue, translateLocal, selectInterpretation } from '../engine/text-to-bim/playback.mjs';
 
 test('manifest covers every supplied avatar once and has no missing files', () => {
-  const actual = readdirSync(new URL('../3D_avatar/v2/', import.meta.url)).filter(file => file.endsWith('.mp4')).sort();
+  const actual = readdirSync(new URL('../3D_avatar/v2/', import.meta.url), { recursive: true }).filter(file => file.endsWith('.mp4')).sort();
   assert.deepEqual(assets.map(asset => asset.file).sort(), actual);
   assert.equal(new Set(assets.map(asset => asset.gloss)).size, assets.length);
   for (const asset of assets) assert.ok(statSync(new URL(`../3D_avatar/v2/${asset.file}`, import.meta.url)).size > 0);
@@ -27,7 +27,7 @@ test('every avatar can be looked up without unsafe semantic aliases', () => {
     assert.deepEqual(output.gloss, [asset.gloss]);
   }
   const output = translateLocal('I have pain in my lower back.');
-  assert.deepEqual(output.missingAssets, ['PINGGANG', 'SAKIT']);
+  assert.deepEqual(output.missingAssets, ['PINGGANG']);
   assert.equal(output.prototypePreviewAvailable, false);
 });
 
@@ -45,12 +45,13 @@ test('negation is carried manually by TIDAK and no longer blocked by the headsha
   assert.equal(negated.prototypePreviewAvailable, true);
 });
 
-test('questions carry the QUESTION sign first and stay blocked until its clip exists', () => {
+test('yes-no questions play the question opener first', () => {
   const question = translateLocal('Do you have a fever?');
-  assert.deepEqual(question.gloss, ['QUESTION', 'AWAK', 'DEMAM']);
+  assert.deepEqual(question.clips.map(clip => clip.gloss), ['QUESTION', 'AWAK', 'DEMAM']);
   assert.ok(question.nonManualMarkers.some(marker => marker.cue === 'raised-eyebrows'));
-  assert.deepEqual(question.missingAssets, ['QUESTION', 'AWAK']);
-  assert.equal(question.prototypePreviewAvailable, false);
+  assert.deepEqual(question.missingAssets, []);
+  assert.equal(question.translationStatus, 'SUPPORTED');
+  assert.equal(question.prototypePreviewAvailable, true);
 });
 
 test('ILMU may select only known catalogue meanings and cannot erase explicit details', () => {

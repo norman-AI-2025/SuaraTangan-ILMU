@@ -106,7 +106,8 @@ export function translateComposed(text) {
       return direct.gloss.length ? direct : translateComposed(sentence);
     });
     if (plans.some(plan => !plan.gloss.length)) return planPlayback({ ...base, status: 'unsupported', missingConcepts: plans.flatMap(plan => plan.missingConcepts ?? (!plan.gloss.length ? [plan.source] : [])) });
-    return planPlayback({ ...base, gloss: plans.flatMap(plan => plan.gloss), nonManualMarkers: plans.flatMap(plan => plan.nonManualMarkers) });
+    return planPlayback({ ...base, gloss: plans.flatMap(plan => plan.gloss), nonManualMarkers: plans.flatMap(plan => plan.nonManualMarkers),
+      reviewReasons: plans.flatMap(plan => plan.reviewReasons) }, { addQuestionPrefix: false });
   }
   // Questions, alternatives, conditional scope and past/future tense need their own
   // reviewed constructions; they cannot be flattened to affirmative statements.

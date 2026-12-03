@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { assets, catalogue } from '../../engine/text-to-bim/playback.mjs';
+import { assets } from '../../engine/text-to-bim/playback.mjs';
 
 async function workbench(page) {
   await page.goto('/frontend-design-ILMU/index.html');
@@ -7,6 +7,33 @@ async function workbench(page) {
   await page.locator('[data-nav="doctorText"]').click();
   await expect(page.getByRole('heading', { name: 'Text to BIM', exact: true })).toBeVisible();
 }
+
+test('blocked doctor questions can be shown verbatim without playing clips', async ({ page }) => {
+  await page.route('**/api/bim/language/semantics', route => route.fulfill({ json: { status: 'provider_unavailable' } }));
+  await workbench(page);
+  for (const message of ['Is it your left or right leg?', 'How severe is your pain, from one to ten?']) {
+    await page.getByLabel('Message to translate into BIM').fill(message);
+    await page.getByRole('button', { name: 'Review message' }).click();
+    await expect(page.getByRole('button', { name: 'Yes, confirm' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Show original text to patient' }).click();
+    await expect(page.getByRole('heading', { name: 'Doctor’s written message' })).toBeVisible();
+    await expect(page.locator('.bim-live-message')).toHaveText(message);
+    await expect(page.locator('.avatar-player')).toHaveCount(0);
+    await page.getByRole('button', { name: 'New message' }).click();
+  }
+});
+
+test('the fever question plays the opener before the sentence', async ({ page }) => {
+  await workbench(page);
+  await page.getByLabel('Message to translate into BIM').fill('do you have fever today ?');
+  await page.getByRole('button', { name: 'Review message' }).click();
+  await page.getByRole('button', { name: 'Yes, confirm' }).click();
+  await expect(page.locator('.avatar-caption')).toHaveText('QUESTION · 1 / 4');
+  const video = page.locator('.avatar-player video');
+  await expect.poll(() => video.evaluate(el => el.readyState)).toBeGreaterThanOrEqual(2);
+  await video.evaluate(el => { el.currentTime = el.duration - 0.05; });
+  await expect(page.locator('.avatar-caption')).toHaveText('HARI-INI · 2 / 4');
+});
 
 test('local translation, explicit review and real multi-clip playback', async ({ page }) => {
   const errors = [];
@@ -36,8 +63,7 @@ test('local translation, explicit review and real multi-clip playback', async ({
   await page.getByLabel('Message to translate into BIM').fill('I have a fever for three days.');
   await expect(page.locator('.avatar-player')).toHaveCount(0);
   await page.getByRole('button', { name: 'Review message' }).click();
-  await expect(page.getByText(/Missing clips: HARI/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Yes, confirm' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Yes, confirm' })).toBeEnabled();
   expect(errors).toEqual([]);
 });
 
@@ -52,11 +78,11 @@ test('custom doctor message opens confirmation then plays the opening clip', asy
   await expect.poll(() => page.locator('.avatar-player video').evaluate(el => el.currentTime)).toBeGreaterThan(0);
 });
 
-test('all 69 avatar assets load and decode in the browser', async ({ page }) => {
+test('all registered avatar assets load and decode in the browser', async ({ page }) => {
   await workbench(page);
   if (await page.locator('#railOpen').isVisible()) await page.locator('#railOpen').click();
   await page.locator('[data-nav="quick"]').click();
-  await expect(page.locator('.bim-asset-grid button')).toHaveCount(69);
+  await expect(page.locator('.bim-asset-grid button')).toHaveCount(assets.length);
   await page.getByPlaceholder('Search English, Malay or a number…').fill('thank you');
   await page.locator('.bim-asset-grid button').click();
   await expect(page.locator('.avatar-caption')).toHaveText('TERIMA-KASIH · 1 / 1');
@@ -70,7 +96,7 @@ test('all 69 avatar assets load and decode in the browser', async ({ page }) => 
         el.onloadeddata = () => { el.onloadeddata = null; finish(el.videoWidth > 0); };
         el.onerror = () => { el.onerror = null; finish(false); };
         el.preload = 'auto'; el.muted = true;
-        el.src = '/3D_avatar/v2/' + encodeURIComponent(file);
+        el.src = '/3D_avatar/v2/' + file.split('/').map(encodeURIComponent).join('/');
       });
       if (!ok) failures.push(file);
     }
@@ -79,10 +105,12 @@ test('all 69 avatar assets load and decode in the browser', async ({ page }) => 
   expect(failures).toEqual([]);
 });
 
-test('ILMU match is a reviewed proposal, and input edits invalidate it', async ({ page }) => {
-  const entry = catalogue.find(item => item.result.gloss.join(' ') === 'SAYA DEMAM');
+test('ILMU semantics is a reviewed proposal, and input edits invalidate it', async ({ page }) => {
   await page.route('**/api/bim/language/status', route => route.fulfill({ json: { configured: true, model: 'test' } }));
-  await page.route('**/api/bim/language/match', route => route.fulfill({ json: { id: entry.id, status: 'matched' } }));
+  await page.route('**/api/bim/language/semantics', route => route.fulfill({ json: {
+    status: 'analyzed', analysis: { meaning: 'I have a fever.', intent: 'statement', polarity: 'positive', tense: 'present',
+      missing: [], clauses: [{ subject: 'SAYA', action: null, signs: [{ sign: 'DEMAM' }], negated: false, time: null }] },
+  } }));
   await workbench(page);
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await page.getByLabel('Message to translate into BIM').fill('I am running a temperature.');
@@ -94,7 +122,7 @@ test('ILMU match is a reviewed proposal, and input edits invalidate it', async (
   await page.getByLabel('Message to translate into BIM').fill('I have a fever for three days.');
   await expect(page.locator('.bim-result')).toHaveCount(0);
   await page.getByRole('button', { name: 'Review message' }).click();
-  await expect(page.getByText(/Missing clips: HARI/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Yes, confirm' })).toBeEnabled();
 });
 
 test('failed video loading stops the sequence and never skips the missing sign', async ({ page }) => {
@@ -168,7 +196,7 @@ test('voice navigation uses real speech UI and quick navigation opens the actual
   if (await page.locator('#railOpen').isVisible()) await page.locator('#railOpen').click();
   await page.locator('[data-nav="quick"]').click();
   await expect(page.getByRole('heading', { name: 'Avatar library', exact: true })).toBeVisible();
-  await expect(page.locator('.bim-asset-grid button')).toHaveCount(69);
+  await expect(page.locator('.bim-asset-grid button')).toHaveCount(assets.length);
 });
 
 test('text icon switches to a focused composer and submission requires confirmation', async ({ page }) => {
@@ -211,42 +239,34 @@ test('speech completion automatically opens confirmation without auto-playing', 
   await expect(page.getByLabel('Message to translate into BIM')).toHaveValue('Hello, what hurts?');
 });
 
-test('ILMU composes a custom connector sentence with real clips after confirmation', async ({ page }) => {
-  await page.route('**/api/bim/language/compose', route => route.fulfill({ json: {
-    status: 'composed', gloss: ['SAYA', 'PERLU', 'SINAR-X', 'DAN', 'BEDAH'],
-    meaning: 'I need an x-ray and surgery.', missing: [],
-  } }));
+test('local semantic composition plays a connector sentence after confirmation', async ({ page }) => {
   await workbench(page);
   await page.getByLabel('Message to translate into BIM').fill('I need an x-ray and surgery.');
   await page.getByRole('button', { name: 'Review message' }).click();
   await expect(page.getByRole('heading', { name: 'Is this what you mean?' })).toBeVisible();
   await page.getByText('See BIM signs and translation details', { exact: true }).click();
   await expect(page.locator('.bim-gloss')).toHaveText('SAYAPERLUSINAR-XDANBEDAH');
-  await expect(page.getByText(/ILMU SUGGESTION/)).toBeVisible();
+  await expect(page.getByText(/LOCAL MATCH/)).toBeVisible();
   await expect(page.locator('.avatar-player')).toHaveCount(0);
   await page.getByRole('button', { name: 'Yes, confirm' }).click();
   await expect(page.locator('.avatar-caption')).toHaveText('SAYA · 1 / 5');
   await expect.poll(() => page.locator('.avatar-player video').evaluate(el => el.currentTime)).toBeGreaterThan(0);
 });
 
-test('a model cannot drop a quantity or turn a doctor message into a different meaning', async ({ page }) => {
-  await page.route('**/api/bim/language/compose', route => route.fulfill({ json: {
-    status: 'composed', gloss: ['SAYA', 'PERLU', 'PIL'],
-    meaning: 'I need pills.', missing: [],
+test('a model cannot drop a quantity from a natural paraphrase', async ({ page }) => {
+  await page.route('**/api/bim/language/semantics', route => route.fulfill({ json: {
+    status: 'analyzed', analysis: { meaning: 'I need pills.', intent: 'statement', polarity: 'positive', tense: 'present',
+      missing: [], clauses: [{ subject: 'SAYA', action: 'PERLU', signs: [{ sign: 'PIL' }], negated: false, time: null }] },
   } }));
   await workbench(page);
-  await page.getByLabel('Message to translate into BIM').fill('I need two pills today.');
+  await page.getByLabel('Message to translate into BIM').fill('I could really use two pills.');
   await page.getByRole('button', { name: 'Review message' }).click();
-  await expect(page.getByText(/could not preserve every source detail/)).toBeVisible();
+  await expect(page.getByText(/source quantities 2 are missing/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Yes, confirm' })).toBeDisabled();
   await expect(page.locator('.avatar-player')).toHaveCount(0);
 });
 
 test('a literal list can play verified clips without adopting an invented subject', async ({ page }) => {
-  await page.route('**/api/bim/language/compose', route => route.fulfill({ json: {
-    status: 'composed', gloss: ['SINAR-X', 'DAN', 'DEMAM'],
-    meaning: 'I have an x-ray and fever.', missing: [],
-  } }));
   await workbench(page);
   await page.getByLabel('Message to translate into BIM').fill('x-ray and fever');
   await page.getByRole('button', { name: 'Review message' }).click();

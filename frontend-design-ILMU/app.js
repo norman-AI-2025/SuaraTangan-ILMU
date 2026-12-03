@@ -1,10 +1,10 @@
-import { mountLivePage } from '../src/designBridge';
+import { mountGuidedOpening, mountLivePage } from '../src/designBridge';
 import { speakText, stopSpeech } from '../src/services/speech';
 
 const $ = selector => document.querySelector(selector);
 const screen = $('#screen');
 const app = $('.app');
-const TITLES = { welcome: 'Welcome', direction: 'Who is communicating?', patientCapture: 'BIM to text', doctorPatient: 'Patient’s message', doctorVoice: 'Doctor voice input', doctorText: 'Text to BIM', quick: 'Supported messages & avatar library', history: 'Conversation history', ending: 'End conversation' };
+const TITLES = { welcome: 'Welcome', guidedOpening: 'Guided conversation', direction: 'Who is communicating?', patientCapture: 'BIM to text', doctorPatient: 'Patient’s message', doctorVoice: 'Doctor voice input', doctorText: 'Text to BIM', quick: 'Supported messages & avatar library', history: 'Conversation history', ending: 'End conversation' };
 const safeStorage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* Browser storage is optional. */ } },
@@ -120,8 +120,14 @@ function render() {
   let node;
   switch (state.stage) {
     case 'welcome':
-      node = template('<div class="welcome-hero"><div class="hero-globe">' + icon('hand', 84) + '</div><h1>A clearer way to communicate.</h1><p class="lede">Doctor-guided conversation with Deaf patients, using Bahasa Isyarat Malaysia.</p><div class="welcome-actions"><button class="btn btn-primary btn-lg" data-go="patientCapture">' + icon('camera', 20) + ' Translate BIM to text</button><button class="btn btn-secondary btn-lg" data-go="direction">Start a guided conversation ' + icon('arrowRight') + '</button><button class="btn btn-secondary" data-go="doctorVoice">Speak or type to BIM</button></div></div>');
+      node = template('<div class="welcome-hero"><div class="hero-globe">' + icon('hand', 84) + '</div><h1>A clearer way to communicate.</h1><p class="lede">Doctor-guided conversation with Deaf patients, using Bahasa Isyarat Malaysia.</p><div class="welcome-actions"><button class="btn btn-primary btn-lg" data-go="guidedOpening">Start a guided conversation ' + icon('arrowRight') + '</button><button class="btn btn-secondary btn-lg" data-go="patientCapture">' + icon('camera', 20) + ' Translate BIM to text</button><button class="btn btn-secondary" data-go="doctorVoice">Speak or type to BIM</button></div></div>');
       break;
+    case 'guidedOpening':
+      node = template('');
+      screen.replaceChildren(node);
+      screen.scrollTop = 0;
+      unmountLivePage = mountGuidedOpening(node, () => go('direction'));
+      return;
     case 'direction':
       node = template('<h1>Who is communicating?</h1><p class="lede">Choose a direction to begin. Each translation is checked before sharing.</p><div class="direction-grid"><button class="direction-card" data-go="patientCapture">' + icon('hand', 30) + '<strong>Patient signs</strong><small>Record signs and confirm the translation.</small></button><button class="direction-card" data-go="doctorVoice">' + icon('mic', 30) + '<strong>Doctor speaks</strong><small>Speak or type, review, then play the BIM video.</small></button></div>');
       break;
@@ -179,7 +185,7 @@ document.querySelectorAll('[data-nav]').forEach(button => {
     child.replaceWith(span);
   }
 });
-$('#railAction').addEventListener('click', () => go(state.active ? 'history' : 'direction'));
+$('#railAction').addEventListener('click', () => go(state.active ? 'history' : 'guidedOpening'));
 $('#endFromRail').addEventListener('click', () => go('ending'));
 document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => go(button.dataset.nav)));
 document.querySelectorAll('.brand-mark').forEach(mark => { mark.innerHTML = logoSVG('mark-a', 22); });

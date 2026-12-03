@@ -1,3 +1,4 @@
+import { assets } from '../engine/text-to-bim/playback.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { interpretSemantics, translateSemantic, translateSemanticLocal, semanticVocabulary, semanticsOfLocal } from '../engine/text-to-bim/semantics.mjs';
@@ -51,7 +52,7 @@ test('multiple symptoms in one message combine through the clause grammar', () =
     ], missing: [],
   });
   assert.deepEqual(plan.gloss, ['SAYA', 'ADA', 'DEMAM', 'DAN', 'BATUK']);
-  assert.equal(plan.prototypePreviewAvailable, true);
+  assert.equal(plan.translationStatus, 'REVIEW_REQUIRED');
   // A different second subject must not be elided.
   const both = interpretSemantics('Saya demam dan awak batuk.', {
     meaning: 'I have a fever and you cough.', intent: 'statement', polarity: 'positive', tense: 'present',
@@ -63,15 +64,15 @@ test('multiple symptoms in one message combine through the clause grammar', () =
   assert.deepEqual(both.gloss, ['SAYA', 'ADA', 'DEMAM', 'DAN', 'AWAK', 'BATUK']);
 });
 
-test('questions carry the QUESTION sign first and polarity can never be flipped by the model', () => {
+test('yes-no questions need review and polarity can never be flipped by the model', () => {
   const question = interpretSemantics('Awak perlukan x-ray?', analysis({
     intent: 'question', meaning: 'Do you need an x-ray?',
     clauses: [{ subject: 'AWAK', action: 'PERLU', signs: [{ sign: 'SINAR-X', quantity: null }], negated: false, connector: null, time: null }],
   }));
   assert.deepEqual(question.gloss, ['QUESTION', 'AWAK', 'PERLU', 'SINAR-X']);
   assert.ok(question.nonManualMarkers.some(marker => marker.kind === 'yes-no-question'));
-  assert.deepEqual(question.missingAssets, ['QUESTION', 'AWAK']);
-  assert.equal(question.prototypePreviewAvailable, false, 'blocks until the QUESTION and AWAK clips exist');
+  assert.deepEqual(question.missingAssets, []);
+  assert.equal(question.prototypePreviewAvailable, false, 'the model proposal is not independently verified');
 
   const negated = interpretSemantics('Saya tak perlukan pembedahan.', analysis({
     meaning: 'I do not need surgery.', polarity: 'negative',
@@ -165,13 +166,13 @@ test('the ILMU extractor is used only when local parsing fails and falls back on
 
 test('semantic vocabulary is complete and constrained to the manifest', () => {
   const vocabulary = semanticVocabulary();
-  assert.equal(vocabulary.signs.length, 70);
+  assert.equal(vocabulary.signs.length, assets.length);
   for (const sign of vocabulary.signs) {
     assert.ok(sign.id.length > 0);
     assert.ok(typeof sign.meaning === 'string' && sign.meaning.length > 0);
   }
   assert.ok(vocabulary.subjects.includes('SAYA') && vocabulary.subjects.includes('AWAK'));
-  assert.deepEqual(vocabulary.actions, ['PERLU', 'MAHU', 'BOLEH', 'ADA', 'RASA', 'FAHAM', 'AMBIL', 'PERGI']);
+  assert.ok(['PERLU', 'MAHU', 'BOLEH', 'ADA', 'RASA', 'FAHAM', 'AMBIL', 'PERGI'].every(sign => vocabulary.actions.includes(sign)));
 });
 
 test('local semantic extraction mirrors the local translator output', () => {

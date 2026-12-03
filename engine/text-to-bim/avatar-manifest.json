@@ -18,7 +18,24 @@
     ["MULUT", "BIM-14-Mulut.mp4", "mouth"],
     ["LEMAH", "BIM-15-Lemah.mp4", "weak"],
     ["TULANG", "BIM-16-Tulang.mp4", "bone"],
-    ["SINAR-X", "BIM-17-Sinar---X.mp4", "x-ray"],
+    [
+      "SINAR-X",
+      "BIM-17-Sinar---X.mp4",
+      "x-ray",
+      {
+        "aliases_en": [
+          "radiography",
+          "x ray",
+          "xray"
+        ],
+        "aliases_ms": [
+          "sinar x"
+        ],
+        "restrictions": [
+          "Procedure, not a diagnosis or result."
+        ]
+      }
+    ],
     ["TULANG-RUSUK", "BIM-18-Tulang-Rusuk.mp4", "ribs"],
     ["DARAH", "BIM-19-Darah.mp4", "blood"],
     ["JANTUNG", "BIM-20-Jantung.mp4", "heart"],
@@ -26,21 +43,99 @@
     ["BUAH-PINGGANG", "BIM-22-Buah-Pinggang.mp4", "kidney"],
     ["ASMA", "BIM-23-Asma.mp4", "asthma"],
     ["BATUK", "BIM-24-Batuk.mp4", "cough"],
-    ["BENGKAK", "BIM-25-Bengkak.mp4", "swollen"],
+    [
+      "BENGKAK",
+      "BIM-25-Bengkak.mp4",
+      "swollen",
+      {
+        "aliases_en": [
+          "swelling"
+        ],
+        "aliases_ms": [
+          "bengkak"
+        ]
+      }
+    ],
     ["GATAL-GATAL", "BIM-26-Gatal-Gatal.mp4", "itching"],
-    ["MUNTAH", "BIM-27-Muntah.mp4", "vomiting"],
+    [
+      "MUNTAH",
+      "BIM-27-Muntah.mp4",
+      "vomiting",
+      {
+        "aliases_en": [
+          "vomit",
+          "throw up",
+          "throwing up"
+        ],
+        "aliases_ms": [
+          "muntah"
+        ]
+      }
+    ],
     ["SELESEMA", "BIM-28-Selesema.mp4", "cold"],
-    ["DEMAM", "BIM-29-Demam.mp4", "fever"],
-    ["SAKIT-KEPALA", "BIM-30-Sakit-Kepala.mp4", "headache"],
+    [
+      "DEMAM",
+      "BIM-29-Demam.mp4",
+      "fever",
+      {
+        "aliases_en": [
+          "running a fever"
+        ],
+        "aliases_ms": [
+          "demam"
+        ]
+      }
+    ],
+    [
+      "SAKIT-KEPALA",
+      "BIM-30-Sakit-Kepala.mp4",
+      "headache",
+      {
+        "aliases_en": [
+          "head pain",
+          "aching head"
+        ],
+        "aliases_ms": [
+          "sakit kepala"
+        ]
+      }
+    ],
     ["SAKIT-PERUT", "BIM-31-Sakit-perut.mp4", "stomach pain"],
     ["SAKIT-PINGGANG", "BIM-32-Sakit-Pinggang.mp4", "waist pain"],
     ["SAKIT-TEKAK", "BIM-33-Sakit-tekak.mp4", "sore throat"],
     ["BEDAH", "BIM-34-Bedah.mp4", "surgery"],
     ["KECEMASAN", "BIM-35-Kecemasan.mp4", "emergency"],
     ["KRIM", "BIM-36-Krim.mp4", "cream"],
-    ["PIL", "BIM-37-Pil.mp4", "pill"],
+    [
+      "PIL",
+      "BIM-37-Pil.mp4",
+      "pill",
+      {
+        "aliases_en": [
+          "pills",
+          "tablet",
+          "tablets"
+        ],
+        "aliases_ms": [
+          "pil"
+        ]
+      }
+    ],
     ["MENGANDUNG", "BIM-38-Mengandung.mp4", "pregnant"],
-    ["PENAT", "BIM-39-Penat.mp4", "tired"],
+    [
+      "PENAT",
+      "BIM-39-Penat.mp4",
+      "tired",
+      {
+        "aliases_en": [
+          "fatigued",
+          "exhausted"
+        ],
+        "aliases_ms": [
+          "letih"
+        ]
+      }
+    ],
     ["PERUT", "BIM-40-Perut.mp4", "stomach"],
     ["ADA", "Additional-BIM-ada.mp4", "have"],
     ["AMBIL", "Additional-BIM-ambil.mp4", "take"],
@@ -57,7 +152,21 @@
     ["SAYA", "Additional-BIM-saya.mp4", "I"],
     ["TERIMA-KASIH", "Additional-BIM-terima-kasih.mp4", "thank you"],
     ["TIDAK", "Additional-BIM-tidak.mp4", "no"],
-    ["TOLONG", "Additional-BIM-tolong.mp4", "please"],
+    [
+      "TOLONG",
+      "Additional-BIM-tolong.mp4",
+      "please",
+      {
+        "aliases_en": [
+          "please"
+        ],
+        "aliases_ms": [
+          "sila",
+          "tolong",
+          "jemput"
+        ]
+      }
+    ],
     ["UNTUK", "Additional-BIM-untuk.mp4", "for"],
     ["YA", "Additional-BIM-ya.mp4", "yes"],
     ["1", "BIM-Number-01.mp4", "one"],
@@ -70,6 +179,406 @@
     ["8", "BIM-Number-08.mp4", "eight"],
     ["9", "BIM-Number-09.mp4", "nine"],
     ["10", "BIM-Number-10.mp4", "ten"],
-    ["HELLO-AWAK-SAKIT-APA", "Hello-Awak-Sakit-Apa-Relaxed-Idle.mp4", "Hello, what hurts?"]
+    ["HELLO-AWAK-SAKIT-APA", "Hello-Awak-Sakit-Apa-Relaxed-Idle.mp4", "Hello, what hurts?"],
+    [
+      "SEJAK",
+      "connector2/Additional-BIM-sejak.mp4",
+      "since",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "SELEPAS",
+      "connector2/Additional-BIM-selepas.mp4",
+      "after",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "SEBELUM",
+      "connector2/Additional-BIM-sebelum.mp4",
+      "before",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "SEDIKIT-DEGREE",
+      "connector2/Additional-BIM-sedikit-i-degree-intensity.mp4",
+      "mild",
+      {
+        "category": "severity",
+        "restrictions": [
+          "Intensity only; never an amount."
+        ]
+      }
+    ],
+    [
+      "SEKALI-KALI",
+      "connector2/Additional-BIM-sekali-kali.mp4",
+      "occasionally",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "SEDIKIT-QUANTITY",
+      "connector2/Additional-BIM-sedikit-ii-quantity.mp4",
+      "a small amount",
+      {
+        "category": "quantity",
+        "restrictions": [
+          "Amount only; never severity."
+        ]
+      }
+    ],
+    [
+      "TARIK",
+      "connector2/Additional-BIM-tarik.mp4",
+      "pull",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "TUNGGU",
+      "connector2/Additional-BIM-tunggu.mp4",
+      "wait",
+      {
+        "category": "action",
+        "aliases_en": [
+          "hold on"
+        ],
+        "aliases_ms": [
+          "tunggu"
+        ]
+      }
+    ],
+    [
+      "TUNJUK",
+      "connector2/Additional-BIM-tunjuk.mp4",
+      "show",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "KUAT",
+      "connector2/Additional-BIM-kuat.mp4",
+      "strong",
+      {
+        "category": "severity"
+      }
+    ],
+    [
+      "JURUBAHASA-ISYARAT",
+      "connector2/Additional-BIM-jurubahasa-isyarat.mp4",
+      "sign language interpreter",
+      {
+        "category": "person"
+      }
+    ],
+    [
+      "SEGERA",
+      "connector2/Additional-BIM-cepat-segera.mp4",
+      "immediately",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "NAFAS",
+      "connector2/Additional-BIM-nafas.mp4",
+      "breath",
+      {
+        "category": "symptom"
+      }
+    ],
+    [
+      "MANA",
+      "connector2/Additional-BIM-mana.mp4",
+      "where",
+      {
+        "category": "question"
+      }
+    ],
+    [
+      "MINUM",
+      "connector2/Additional-BIM-minum.mp4",
+      "drink",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "SUSAH",
+      "connector2/Additional-BIM-susah.mp4",
+      "difficulty",
+      {
+        "category": "modifier"
+      }
+    ],
+    [
+      "QUESTION",
+      "connector2/Additional-BIM-soalan.mp4",
+      "question (noun)",
+      {
+        "category": "marker",
+        "restrictions": [
+          "Noun/explicit opener; not a universal sentence question marker."
+        ]
+      }
+    ],
+    [
+      "MAKAN",
+      "connector2/Additional-BIM-makan.mp4",
+      "eat",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "BULAN",
+      "connector2/Additional-BIM-bulan-i.mp4",
+      "month",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "MINGGU",
+      "connector2/Additional-BIM-minggu.mp4",
+      "week",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "SAKIT",
+      "connector2/Additional-BIM-sakit.mp4",
+      "hurt",
+      {
+        "category": "symptom"
+      }
+    ],
+    [
+      "SEKARANG",
+      "connector2/Additional-BIM-sekarang.mp4",
+      "now",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "JANGAN",
+      "connector2/Additional-BIM-jangan.mp4",
+      "do not",
+      {
+        "category": "negation"
+      }
+    ],
+    [
+      "PERLAHAN",
+      "connector2/Additional-BIM-perlahan-i.mp4",
+      "slowly",
+      {
+        "category": "modifier"
+      }
+    ],
+    [
+      "KIRI",
+      "connector2/Additional-BIM-kiri.mp4",
+      "left",
+      {
+        "category": "direction"
+      }
+    ],
+    [
+      "KANAN",
+      "connector2/Additional-BIM-kanan.mp4",
+      "right",
+      {
+        "category": "direction"
+      }
+    ],
+    [
+      "INI",
+      "connector2/Additional-BIM-ini.mp4",
+      "this",
+      {
+        "category": "reference"
+      }
+    ],
+    [
+      "HELLO",
+      "connector2/Additional-BIM-hello.mp4",
+      "hello",
+      {
+        "category": "phrase"
+      }
+    ],
+    [
+      "BERAPA",
+      "connector2/Additional-BIM-berapa.mp4",
+      "how many / how much",
+      {
+        "category": "question"
+      }
+    ],
+    [
+      "BANTUAN",
+      "connector2/Additional-BIM-tolong-bantuan.mp4",
+      "help",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "AWAK",
+      "connector2/Additional-BIM-awak.mp4",
+      "you",
+      {
+        "category": "subject",
+        "aliases_en": [
+          "you"
+        ],
+        "aliases_ms": [
+          "awak",
+          "anda"
+        ]
+      }
+    ],
+    [
+      "ULANG",
+      "connector2/Additional-BIM-ulang.mp4",
+      "repeat",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "UBAT-ALTERNATE",
+      "connector2/Additional-BIM-ubat-alternate.mp4",
+      "medicine (alternate)",
+      {
+        "category": "variant"
+      }
+    ],
+    [
+      "HARI",
+      "connector2/Additional-BIM-hari.mp4",
+      "day",
+      {
+        "category": "time"
+      }
+    ],
+    [
+      "UBAT",
+      "connector2/Additional-BIM-ubat.mp4",
+      "medicine",
+      {
+        "category": "medicine",
+        "aliases_en": [
+          "medication",
+          "medicines"
+        ],
+        "aliases_ms": [
+          "ubat"
+        ],
+        "restrictions": [
+          "Generic medicine only; does not identify a drug or dose."
+        ]
+      }
+    ],
+    [
+      "DUDUK",
+      "connector2/Additional-BIM-duduk.mp4",
+      "sit",
+      {
+        "category": "action",
+        "aliases_en": [
+          "sit down",
+          "take a seat",
+          "have a seat",
+          "be seated"
+        ],
+        "aliases_ms": [
+          "duduk"
+        ]
+      }
+    ],
+    [
+      "REHAT",
+      "connector2/Additional-BIM-rehat.mp4",
+      "rest",
+      {
+        "category": "action",
+        "aliases_en": [
+          "get some rest",
+          "take a rest"
+        ],
+        "aliases_ms": [
+          "berehat"
+        ]
+      }
+    ],
+    [
+      "BUKA",
+      "connector2/Additional-BIM-buka.mp4",
+      "open",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "AIR",
+      "connector2/Additional-BIM-air.mp4",
+      "water",
+      {
+        "category": "object"
+      }
+    ],
+    [
+      "TIDAK-FAHAM",
+      "connector2/Additional-BIM-tidak-faham.mp4",
+      "do not understand",
+      {
+        "category": "phrase"
+      }
+    ],
+    [
+      "BERDIRI",
+      "connector2/Additional-BIM-berdiri.mp4",
+      "stand",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "KEMBALI",
+      "connector2/Additional-BIM-kembali.mp4",
+      "return",
+      {
+        "category": "action"
+      }
+    ],
+    [
+      "BILA",
+      "connector2/Additional-BIM-bila.mp4",
+      "when",
+      {
+        "category": "question"
+      }
+    ],
+    [
+      "SEMALAM",
+      "connector2/Additional-BIM-semalam.mp4",
+      "yesterday",
+      {
+        "category": "time"
+      }
+    ]
   ]
 }

@@ -25,13 +25,13 @@ test('input-specific sequences combine clauses, connectors, modals and quantitie
 });
 
 test('missing signs, questions, unknown clauses, scope and clinical modifiers never disappear', () => {
-  for (const source of ['You need an x-ray.', 'I need twelve pills.', 'I need 12 pills.', 'I need surgery tomorrow.',
+  for (const source of ['I need twelve pills.', 'I need 12 pills.', 'I need surgery tomorrow.',
     'I need an x-ray and a blood test.', 'I need urgent surgery.', 'I need surgery if I have asthma.',
     'Do you need surgery?', 'I need 500 mg of medicine.', 'I need surgery because I have asthma and a fever.',
     'I had surgery.', 'I need to take pills twice daily.']) {
     assert.equal(translateComposed(source).prototypePreviewAvailable, false, source);
   }
-  assert.deepEqual(translateComposed('You need an x-ray.').missingAssets, ['AWAK']);
+  assert.equal(translateComposed('You need an x-ray.').prototypePreviewAvailable, true);
   assert.deepEqual(translateComposed('I need an x-ray and a blood test.').gloss, []);
   assert.equal(translateComposed('I do not need surgery.').prototypePreviewAvailable, true);
   assert.deepEqual(translateComposed('I do not need surgery.').gloss, ['SAYA', 'TIDAK', 'PERLU', 'BEDAH']);

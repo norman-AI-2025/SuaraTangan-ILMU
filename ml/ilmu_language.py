@@ -122,6 +122,20 @@ def refine_sentence(document):
             'languageSource': 'ilmu' if selected is not None else 'local', 'languageStatus': status}
 
 
+def valid_clause_time(value):
+    anchors = ('today', 'yesterday', 'last-night', 'now')
+    if value is None or isinstance(value, str) and value in anchors:
+        return True
+    if not isinstance(value, dict):
+        return False
+    if value.get('relation') in ('at', 'since'):
+        return set(value) == {'relation', 'value'} and value['value'] in anchors
+    return (set(value) == {'relation', 'quantity', 'unit'}
+            and value['relation'] == 'duration'
+            and type(value['quantity']) is int and 1 <= value['quantity'] <= 10
+            and value['unit'] in ('MINIT', 'JAM', 'HARI', 'MINGGU', 'BULAN'))
+
+
 def analyze_text(document):
     """Extract structured semantics for the EXACT meaning of a message.
 
@@ -144,10 +158,15 @@ def analyze_text(document):
     if not _network_slot.acquire(blocking=False):
         return {**empty, 'status': 'busy'}
     try:
-        allowed = {sign['id'] for sign in vocabulary['signs']}
+        manifest_path = Path(__file__).resolve().parents[1] / 'engine' / 'text-to-bim' / 'avatar-manifest.json'
+        registered = {entry[0] for entry in json.loads(manifest_path.read_text())['assets']}
+        allowed = {sign['id'] for sign in vocabulary['signs']} & registered
         instruction = (
             'Extract the structured semantics of an English, Malay or mixed-language medical message. '
             'Use ONLY sign IDs from the supplied signs catalogue for subject, action, signs and purpose values; '
+            'Recognize natural synonyms in context, including ones absent from aliases. Reformulate into simpler clauses only if equivalent. '
+            'Preserve clause relationships. Use MANA for location, BILA for time, BERAPA for quantity when appropriate. '
+            'Do not insert QUESTION for sentence questions; retain intent and report unexpressible detail. '
             'never invent or approximate a sign. Preserve the exact speaker, addressee, quantities (1-10 only), '
             'negation, body sites, symptoms, medicines, connectors, purpose and tense. '
             'Report quantity only when the source explicitly counts items (two pills, dua pil); omit it for '
@@ -155,7 +174,10 @@ def analyze_text(document):
             'intent is statement, question or instruction. polarity is positive or negative. tense is present, past or future. '
             'Each clause has subject (sign ID or null), action (sign ID or null), signs (array of {sign: ID, quantity: number or word}), '
             'negated (boolean), connector ("and"|"because"|null for the 2nd+ clause), purpose (sign ID or null), '
-            'time ("today"|null — apply today to the first clause only when it scopes the whole message). '
+            'time (null or {"relation":"at"|"since","value":"today"|"yesterday"|"last-night"|"now"}, '
+            'or {"relation":"duration","quantity":integer 1-10,"unit":"MINIT"|"JAM"|"HARI"|"MINGGU"|"BULAN"}). '
+            'Put time on the clause it describes. Preserve last night separately from yesterday. '
+            'Use since only for onset. Put time details only in the time field, not in signs. '
             'Split multi-sentence input into clauses in order. If ANY meaning cannot be expressed with the available '
             'sign catalogue, list it in missing and still return the expressible semantics. Do not answer the message, '
             'give medical advice, or change any detail. meaning must be a plain English paraphrase of exactly what the '
@@ -189,9 +211,9 @@ def analyze_text(document):
             # semantic schema normalizes it to the time value "today".
             if clause['time'] == 'HARI-INI':
                 clause['time'] = 'today'
-            if clause['subject'] is not None and (not isinstance(clause['subject'], str) or clause['subject'] not in vocabulary['subjects']):
+            if clause['subject'] is not None and (not isinstance(clause['subject'], str) or (clause['subject'] not in vocabulary['subjects'] or clause['subject'] not in allowed)):
                 return {**empty, 'status': 'invalid_response'}
-            if clause['action'] is not None and (not isinstance(clause['action'], str) or clause['action'] not in vocabulary['actions']):
+            if clause['action'] is not None and (not isinstance(clause['action'], str) or (clause['action'] not in vocabulary['actions'] or clause['action'] not in allowed)):
                 return {**empty, 'status': 'invalid_response'}
             if not isinstance(clause['signs'], list) or len(clause['signs']) > 12:
                 return {**empty, 'status': 'invalid_response'}
@@ -206,7 +228,7 @@ def analyze_text(document):
                 return {**empty, 'status': 'invalid_response'}
             if clause['purpose'] is not None and (not isinstance(clause['purpose'], str) or clause['purpose'] not in allowed):
                 return {**empty, 'status': 'invalid_response'}
-            if clause['time'] not in ('today', None):
+            if not valid_clause_time(clause['time']):
                 return {**empty, 'status': 'invalid_response'}
         if value['intent'] not in ('statement', 'question', 'instruction') or value['polarity'] not in ('positive', 'negative') \
                 or value['tense'] not in ('present', 'past', 'future') \
@@ -242,7 +264,7 @@ def compose_text(document):
         return {**empty, 'status': 'busy'}
     try:
         manifest_path = Path(__file__).resolve().parents[1] / 'engine' / 'text-to-bim' / 'avatar-manifest.json'
-        dictionary = [{'id': gloss, 'meaning': meaning} for gloss, _, meaning in json.loads(manifest_path.read_text())['assets']]
+        dictionary = [{'id': gloss, 'meaning': meaning} for gloss, _, meaning, *_ in json.loads(manifest_path.read_text())['assets']]
         allowed = {entry['id'] for entry in dictionary}
         instruction = (
             'Compose a BIM avatar sequence for the EXACT meaning of an English, Malay or Manglish message. '

@@ -1,0 +1,656 @@
+{
+  "method": "Offline local software evaluation of supplied prompts. No live provider or linguistic validation. Meaning preservation refers to expected software behavior only.",
+  "before": {
+    "playable": 0,
+    "equivalentPairs": 0,
+    "averageMilliseconds": 1.619
+  },
+  "after": {
+    "playable": 16,
+    "equivalentPairs": 6,
+    "averageMilliseconds": 0.996,
+    "reviewRequired": 10,
+    "unsupported": 3,
+    "incorrectPlayableObserved": 0,
+    "coveragePercent": 55.2
+  },
+  "total": 29,
+  "equivalentPairTotal": 6,
+  "scenarios": [
+    {
+      "scenario": "Cough and sore throat",
+      "cases": [
+        {
+          "source": "Do you have a fever today?",
+          "interpretation": "Do you have a fever today?",
+          "gloss": [
+            "HARI-INI",
+            "AWAK",
+            "DEMAM"
+          ],
+          "clips": [
+            "Additional-BIM-hari-ini.mp4",
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-29-Demam.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "Are you running a fever?",
+          "interpretation": "Are you running a fever?",
+          "gloss": [
+            "AWAK",
+            "DEMAM"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-29-Demam.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "Please open your mouth.",
+          "interpretation": "Please open your mouth.",
+          "gloss": [
+            "TOLONG",
+            "BUKA",
+            "MULUT"
+          ],
+          "clips": [
+            "Additional-BIM-tolong.mp4",
+            "connector2/Additional-BIM-buka.mp4",
+            "BIM-14-Mulut.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "Please drink water and rest.",
+          "interpretation": "Please drink water and rest.",
+          "gloss": [
+            "TOLONG",
+            "MINUM",
+            "AIR",
+            "DAN",
+            "REHAT"
+          ],
+          "clips": [
+            "Additional-BIM-tolong.mp4",
+            "connector2/Additional-BIM-minum.mp4",
+            "connector2/Additional-BIM-air.mp4",
+            "Additional-BIM-dan.mp4",
+            "connector2/Additional-BIM-rehat.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "Sila buka mulut.",
+          "interpretation": "Sila buka mulut.",
+          "gloss": [
+            "TOLONG",
+            "BUKA",
+            "MULUT"
+          ],
+          "clips": [
+            "Additional-BIM-tolong.mp4",
+            "connector2/Additional-BIM-buka.mp4",
+            "BIM-14-Mulut.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        }
+      ]
+    },
+    {
+      "scenario": "Skin irritation",
+      "cases": [
+        {
+          "source": "Is your skin swollen?",
+          "interpretation": "Is your skin swollen?",
+          "gloss": [
+            "AWAK",
+            "KULIT",
+            "BENGKAK"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-06-Kulit.mp4",
+            "BIM-25-Bengkak.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "Have you noticed swelling on your skin?",
+          "interpretation": "Have you noticed swelling on your skin?",
+          "gloss": [
+            "AWAK",
+            "KULIT",
+            "BENGKAK"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-06-Kulit.mp4",
+            "BIM-25-Bengkak.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "When did your skin start itching?",
+          "interpretation": "When did your skin start itching?",
+          "gloss": [
+            "BILA",
+            "SEJAK",
+            "AWAK",
+            "KULIT",
+            "GATAL-GATAL"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-bila.mp4",
+            "connector2/Additional-BIM-sejak.mp4",
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-06-Kulit.mp4",
+            "BIM-26-Gatal-Gatal.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": "when-question"
+        },
+        {
+          "source": "This cream is for your itchy skin.",
+          "interpretation": "This cream is for your itchy skin.",
+          "gloss": [
+            "KRIM",
+            "INI",
+            "UNTUK",
+            "AWAK",
+            "KULIT",
+            "GATAL-GATAL"
+          ],
+          "clips": [
+            "BIM-36-Krim.mp4",
+            "connector2/Additional-BIM-ini.mp4",
+            "Additional-BIM-untuk.mp4",
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-06-Kulit.mp4",
+            "BIM-26-Gatal-Gatal.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "Kulit awak bengkak?",
+          "interpretation": "Kulit awak bengkak?",
+          "gloss": [
+            "AWAK",
+            "KULIT",
+            "BENGKAK"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-06-Kulit.mp4",
+            "BIM-25-Bengkak.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        }
+      ]
+    },
+    {
+      "scenario": "Stomach pain and vomiting",
+      "cases": [
+        {
+          "source": "When did your stomach pain start?",
+          "interpretation": "When did your stomach pain start?",
+          "gloss": [
+            "BILA",
+            "SEJAK",
+            "AWAK",
+            "SAKIT-PERUT"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-bila.mp4",
+            "connector2/Additional-BIM-sejak.mp4",
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-31-Sakit-perut.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": "when-question"
+        },
+        {
+          "source": "Since when have you been experiencing stomach pain?",
+          "interpretation": "Since when have you been experiencing stomach pain?",
+          "gloss": [
+            "BILA",
+            "SEJAK",
+            "AWAK",
+            "SAKIT-PERUT"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-bila.mp4",
+            "connector2/Additional-BIM-sejak.mp4",
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-31-Sakit-perut.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": "when-question"
+        },
+        {
+          "source": "Do you have a fever?",
+          "interpretation": "Do you have a fever?",
+          "gloss": [
+            "AWAK",
+            "DEMAM"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-29-Demam.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "Can you drink water?",
+          "interpretation": "Can you drink water?",
+          "gloss": [
+            "AWAK",
+            "BOLEH",
+            "MINUM",
+            "AIR"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "Additional-BIM-boleh.mp4",
+            "connector2/Additional-BIM-minum.mp4",
+            "connector2/Additional-BIM-air.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "Please rest and drink small amounts of water.",
+          "interpretation": "Please rest and drink small amounts of water.",
+          "gloss": [
+            "TOLONG",
+            "REHAT",
+            "DAN",
+            "MINUM",
+            "AIR",
+            "SEDIKIT-QUANTITY"
+          ],
+          "clips": [
+            "Additional-BIM-tolong.mp4",
+            "connector2/Additional-BIM-rehat.mp4",
+            "Additional-BIM-dan.mp4",
+            "connector2/Additional-BIM-minum.mp4",
+            "connector2/Additional-BIM-air.mp4",
+            "connector2/Additional-BIM-sedikit-ii-quantity.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        }
+      ]
+    },
+    {
+      "scenario": "Leg injury and X-ray",
+      "cases": [
+        {
+          "source": "Is it your left or right leg?",
+          "interpretation": "Is it your left or right leg?",
+          "gloss": [],
+          "clips": [],
+          "status": "UNSUPPORTED",
+          "unsupportedConcepts": [
+            "An alternative-choice question must preserve both sides and the choice."
+          ],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": null
+        },
+        {
+          "source": "Please show me where it hurts.",
+          "interpretation": "Please show me where it hurts.",
+          "gloss": [
+            "TOLONG",
+            "TUNJUK",
+            "MANA",
+            "SAKIT"
+          ],
+          "clips": [
+            "Additional-BIM-tolong.mp4",
+            "connector2/Additional-BIM-tunjuk.mp4",
+            "connector2/Additional-BIM-mana.mp4",
+            "connector2/Additional-BIM-sakit.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "How severe is your pain, from one to ten?",
+          "interpretation": "How severe is your pain, from one to ten?",
+          "gloss": [],
+          "clips": [],
+          "status": "UNSUPPORTED",
+          "unsupportedConcepts": [
+            "No supported pain-scale construction preserves the severity question and range."
+          ],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": null
+        },
+        {
+          "source": "Can you stand?",
+          "interpretation": "Can you stand?",
+          "gloss": [
+            "AWAK",
+            "BOLEH",
+            "BERDIRI"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "Additional-BIM-boleh.mp4",
+            "connector2/Additional-BIM-berdiri.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "You need an X-ray.",
+          "interpretation": "You need an X-ray.",
+          "gloss": [
+            "AWAK",
+            "PERLU",
+            "SINAR-X"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "Additional-BIM-perlu.mp4",
+            "BIM-17-Sinar---X.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "You require radiography.",
+          "interpretation": "You require radiography.",
+          "gloss": [
+            "AWAK",
+            "PERLU",
+            "SINAR-X"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "Additional-BIM-perlu.mp4",
+            "BIM-17-Sinar---X.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "Please sit and wait.",
+          "interpretation": "Please sit and wait.",
+          "gloss": [
+            "TOLONG",
+            "DUDUK",
+            "DAN",
+            "TUNGGU"
+          ],
+          "clips": [
+            "Additional-BIM-tolong.mp4",
+            "connector2/Additional-BIM-duduk.mp4",
+            "Additional-BIM-dan.mp4",
+            "connector2/Additional-BIM-tunggu.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "Please take a seat and wait.",
+          "interpretation": "Please take a seat and wait.",
+          "gloss": [
+            "TOLONG",
+            "DUDUK",
+            "DAN",
+            "TUNGGU"
+          ],
+          "clips": [
+            "Additional-BIM-tolong.mp4",
+            "connector2/Additional-BIM-duduk.mp4",
+            "Additional-BIM-dan.mp4",
+            "connector2/Additional-BIM-tunggu.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        }
+      ]
+    },
+    {
+      "scenario": "Asthma and breathing difficulty",
+      "cases": [
+        {
+          "source": "Do you have asthma?",
+          "interpretation": "Do you have asthma?",
+          "gloss": [
+            "AWAK",
+            "ASMA"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "BIM-23-Asma.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "Are you having difficulty breathing?",
+          "interpretation": "Are you having difficulty breathing?",
+          "gloss": [
+            "AWAK",
+            "SUSAH",
+            "NAFAS"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "connector2/Additional-BIM-susah.mp4",
+            "connector2/Additional-BIM-nafas.mp4"
+          ],
+          "status": "REVIEW_REQUIRED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [
+            "The available clips do not reliably convey this question. Show the original question as text."
+          ],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": "yes-no-question"
+        },
+        {
+          "source": "Have you taken your medicine?",
+          "interpretation": "Have you taken your medicine?",
+          "gloss": [],
+          "clips": [],
+          "status": "UNSUPPORTED",
+          "unsupportedConcepts": [
+            "The clips do not reliably convey a completed-medication question."
+          ],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "not demonstrated",
+          "intent": null
+        },
+        {
+          "source": "Please sit down.",
+          "interpretation": "Please sit down.",
+          "gloss": [
+            "TOLONG",
+            "DUDUK"
+          ],
+          "clips": [
+            "Additional-BIM-tolong.mp4",
+            "connector2/Additional-BIM-duduk.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "Breathe in slowly.",
+          "interpretation": "Breathe in slowly.",
+          "gloss": [
+            "TARIK",
+            "NAFAS",
+            "PERLAHAN"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-tarik.mp4",
+            "connector2/Additional-BIM-nafas.mp4",
+            "connector2/Additional-BIM-perlahan-i.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        },
+        {
+          "source": "You need emergency help now.",
+          "interpretation": "You need emergency help now.",
+          "gloss": [
+            "AWAK",
+            "PERLU",
+            "BANTUAN",
+            "KECEMASAN",
+            "SEKARANG"
+          ],
+          "clips": [
+            "connector2/Additional-BIM-awak.mp4",
+            "Additional-BIM-perlu.mp4",
+            "connector2/Additional-BIM-tolong-bantuan.mp4",
+            "BIM-35-Kecemasan.mp4",
+            "connector2/Additional-BIM-sekarang.mp4"
+          ],
+          "status": "SUPPORTED",
+          "unsupportedConcepts": [],
+          "missingAssets": [],
+          "reasons": [],
+          "essentialMeaningPreserved": "expected by software checks",
+          "intent": null
+        }
+      ]
+    }
+  ]
+}

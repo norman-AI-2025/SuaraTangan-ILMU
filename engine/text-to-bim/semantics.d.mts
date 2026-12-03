@@ -2,9 +2,12 @@ import type { PlaybackPlan } from './playback.mjs';
 import type { Translation } from './index.mjs';
 
 export type SemanticSignConcept = { sign: string; quantity?: string | number | null };
+type TimeAnchor = 'today' | 'yesterday' | 'last-night' | 'now';
+type SemanticTime = TimeAnchor | { relation: 'at' | 'since'; value: TimeAnchor }
+  | { relation: 'duration'; quantity: number; unit: 'MINIT' | 'JAM' | 'HARI' | 'MINGGU' | 'BULAN' };
 export type SemanticClause = {
   subject: string | null; action: string | null; signs: SemanticSignConcept[];
-  negated: boolean; connector: 'and' | 'because' | null; purpose: string | null; time: 'today' | null;
+  negated: boolean; connector: 'and' | 'because' | null; purpose: string | null; time: SemanticTime | null;
 };
 export type SemanticAnalysis = {
   meaning: string; intent: 'statement' | 'question' | 'instruction';
@@ -21,4 +24,5 @@ export function interpretSemantics(source: string, analysis: SemanticAnalysis): 
 export function semanticsOfLocal(text: string): { meaning: string; analysis: SemanticAnalysis; gloss: string[]; matchSource: string; plan: PlaybackPlan } | null;
 export function translateSemanticLocal(text: string): PlaybackPlan;
 export function translateSemantic(text: string, extract?: Extractor): Promise<PlaybackPlan>;
+export function translateGlossSequence(text: string): PlaybackPlan;
 export function semanticVocabulary(): SemanticVocabulary;

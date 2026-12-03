@@ -1,0 +1,308 @@
+[
+  {
+    "scenario": "Cough and sore throat",
+    "cases": [
+      [
+        "Do you have a fever today?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "HARI-INI",
+          "AWAK",
+          "DEMAM"
+        ]
+      ],
+      [
+        "Are you running a fever?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "DEMAM"
+        ]
+      ],
+      [
+        "Please open your mouth.",
+        "SUPPORTED",
+        [
+          "TOLONG",
+          "BUKA",
+          "MULUT"
+        ]
+      ],
+      [
+        "Please drink water and rest.",
+        "SUPPORTED",
+        [
+          "TOLONG",
+          "MINUM",
+          "AIR",
+          "DAN",
+          "REHAT"
+        ]
+      ],
+      [
+        "Sila buka mulut.",
+        "SUPPORTED",
+        [
+          "TOLONG",
+          "BUKA",
+          "MULUT"
+        ]
+      ]
+    ]
+  },
+  {
+    "scenario": "Skin irritation",
+    "cases": [
+      [
+        "Is your skin swollen?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "KULIT",
+          "BENGKAK"
+        ]
+      ],
+      [
+        "Have you noticed swelling on your skin?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "KULIT",
+          "BENGKAK"
+        ]
+      ],
+      [
+        "When did your skin start itching?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "BILA",
+          "SEJAK",
+          "AWAK",
+          "KULIT",
+          "GATAL-GATAL"
+        ]
+      ],
+      [
+        "This cream is for your itchy skin.",
+        "SUPPORTED",
+        [
+          "KRIM",
+          "INI",
+          "UNTUK",
+          "AWAK",
+          "KULIT",
+          "GATAL-GATAL"
+        ]
+      ],
+      [
+        "Kulit awak bengkak?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "KULIT",
+          "BENGKAK"
+        ]
+      ]
+    ]
+  },
+  {
+    "scenario": "Stomach pain and vomiting",
+    "cases": [
+      [
+        "When did your stomach pain start?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "BILA",
+          "SEJAK",
+          "AWAK",
+          "SAKIT-PERUT"
+        ]
+      ],
+      [
+        "Since when have you been experiencing stomach pain?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "BILA",
+          "SEJAK",
+          "AWAK",
+          "SAKIT-PERUT"
+        ]
+      ],
+      [
+        "Do you have a fever?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "DEMAM"
+        ]
+      ],
+      [
+        "Can you drink water?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "BOLEH",
+          "MINUM",
+          "AIR"
+        ]
+      ],
+      [
+        "Please rest and drink small amounts of water.",
+        "SUPPORTED",
+        [
+          "TOLONG",
+          "REHAT",
+          "DAN",
+          "MINUM",
+          "AIR",
+          "SEDIKIT-QUANTITY"
+        ]
+      ]
+    ]
+  },
+  {
+    "scenario": "Leg injury and X-ray",
+    "cases": [
+      [
+        "Is it your left or right leg?",
+        "UNSUPPORTED",
+        []
+      ],
+      [
+        "Please show me where it hurts.",
+        "SUPPORTED",
+        [
+          "TOLONG",
+          "TUNJUK",
+          "MANA",
+          "SAKIT"
+        ]
+      ],
+      [
+        "How severe is your pain, from one to ten?",
+        "UNSUPPORTED",
+        []
+      ],
+      [
+        "Can you stand?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "BOLEH",
+          "BERDIRI"
+        ]
+      ],
+      [
+        "You need an X-ray.",
+        "SUPPORTED",
+        [
+          "AWAK",
+          "PERLU",
+          "SINAR-X"
+        ]
+      ],
+      [
+        "You require radiography.",
+        "SUPPORTED",
+        [
+          "AWAK",
+          "PERLU",
+          "SINAR-X"
+        ]
+      ],
+      [
+        "Please sit and wait.",
+        "SUPPORTED",
+        [
+          "TOLONG",
+          "DUDUK",
+          "DAN",
+          "TUNGGU"
+        ]
+      ],
+      [
+        "Please take a seat and wait.",
+        "SUPPORTED",
+        [
+          "TOLONG",
+          "DUDUK",
+          "DAN",
+          "TUNGGU"
+        ]
+      ]
+    ]
+  },
+  {
+    "scenario": "Asthma and breathing difficulty",
+    "cases": [
+      [
+        "Do you have asthma?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "ASMA"
+        ]
+      ],
+      [
+        "Are you having difficulty breathing?",
+        "SUPPORTED",
+        [
+          "QUESTION",
+          "AWAK",
+          "SUSAH",
+          "NAFAS"
+        ]
+      ],
+      [
+        "Have you taken your medicine?",
+        "UNSUPPORTED",
+        []
+      ],
+      [
+        "Please sit down.",
+        "SUPPORTED",
+        [
+          "TOLONG",
+          "DUDUK"
+        ]
+      ],
+      [
+        "Breathe slowly.",
+        "SUPPORTED",
+        ["AWAK", "NAFAS", "PERLAHAN"]
+      ],
+      [
+        "Breathe in slowly.",
+        "SUPPORTED",
+        [
+          "TARIK",
+          "NAFAS",
+          "PERLAHAN"
+        ]
+      ],
+      [
+        "You need emergency help now.",
+        "SUPPORTED",
+        [
+          "AWAK",
+          "PERLU",
+          "BANTUAN",
+          "KECEMASAN",
+          "SEKARANG"
+        ]
+      ]
+    ]
+  }
+]

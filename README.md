@@ -15,7 +15,7 @@ npm run dev
 
 `npm run dev` starts the Python recognition service and Vite together. Python
 dependencies and models must already be provisioned as described in [ml/README.md](ml/README.md).
-The 69 avatar videos are packaged as external assets in production builds.
+The 113 avatar videos, including 44 Connector2 clips, are packaged as external assets in production builds.
 
 ### Automatic ILMU language assistance
 
@@ -27,7 +27,7 @@ The backend reads only these two variables; local env files are ignored by Git.
 ILMU assistance is used only for Text-to-BIM. BIM-to-text uses the original local
 Python recognition and sentence composition API, including phrase-group clarification,
 without ILMU requests or an API key. Text-to-BIM
-supports input-specific compositions using the full 69-clip dictionary, including
+supports input-specific compositions using the full 113-clip dictionary, including
 AND/DAN, BECAUSE/KERANA, FOR/UNTUK, need, want, can, quantities and supported
 present-tense clauses. ILMU proposes a sequence and equivalent wording; local
 composition rules independently check the source, sign order and paraphrase before
@@ -44,9 +44,9 @@ sent, never camera frames. Calls run outside the recognition lock.
 ### Avatar previews and coverage
 
 [The manifest](engine/text-to-bim/avatar-manifest.json) lists every supplied clip
-and its literal filename-derived gloss. All 69 clips can be searched and previewed
-individually. A sentence can be previewed only when the local formula has complete
-clip coverage, no missing non-manual marker, and the doctor confirms the interpretation on
+and its mapped gloss. All 113 clips can be searched and previewed
+individually. A sentence can be previewed only when its draft has complete
+clip coverage, no missing concepts, and the doctor confirms the interpretation on
 a dedicated confirmation page. Confirming opens a separate video playback page.
 This is an explicitly unvalidated prototype preview, not approved medical playback;
 the engine's `readyForPlayback` remains false. Similar names such as `SAKIT` and

@@ -8,7 +8,7 @@ from unittest.mock import patch, MagicMock
 from urllib.error import HTTPError
 from ilmu_language import choose, configuration, match_text, refine_sentence, compose_text, analyze_text
 
-VOCABULARY = {'signs': [{'id': gloss, 'meaning': meaning} for gloss, _, meaning in json.loads(
+VOCABULARY = {'signs': [{'id': gloss, 'meaning': meaning} for gloss, _, meaning, *_ in json.loads(
     Path(__file__).resolve().parents[1].joinpath('engine', 'text-to-bim', 'avatar-manifest.json').read_text())['assets']],
     'subjects': ['SAYA', 'AWAK', 'DIA', 'PESAKIT', 'DOKTOR', 'JURURAWAT'],
     'actions': ['PERLU', 'MAHU', 'BOLEH', 'ADA', 'RASA', 'FAHAM', 'AMBIL', 'PERGI'],
@@ -99,14 +99,14 @@ class IlmuTests(unittest.TestCase):
             self.assertEqual(result, {**proposal, 'status': 'composed'})
             payload = json.loads(request.call_args.args[0].data)
             document = json.loads(payload['messages'][1]['content'])
-            self.assertEqual(len(document['dictionary']), 69)
+            self.assertEqual(len(document['dictionary']), 113)
             self.assertEqual(document['local_draft'], proposal['gloss'])
             self.assertEqual(request.call_args.kwargs['timeout'], 12)
             self.assertEqual(request.call_args.args[0].headers['X-ilmu-no-capture'], 'true')
 
     def test_composition_rejects_invented_signs_extra_fields_and_truncated_json(self):
         for value in [
-            {'gloss': ['AWAK'], 'meaning': 'You', 'missing': []},
+            {'gloss': ['XRAY-SCAN'], 'meaning': 'x-ray', 'missing': []},
             {'gloss': [True], 'meaning': 'Yes', 'missing': []},
             {'gloss': ['SAYA'], 'meaning': 'I', 'missing': [], 'approved': True},
             {'gloss': ['SAYA'], 'meaning': '', 'missing': []},
@@ -131,7 +131,7 @@ class IlmuTests(unittest.TestCase):
             self.assertEqual(result, {'analysis': ANALYSIS, 'status': 'analyzed'})
             payload = json.loads(request.call_args.args[0].data)
             document = json.loads(payload['messages'][1]['content'])
-            self.assertEqual(len(document['vocabulary']['signs']), 69)
+            self.assertEqual(len(document['vocabulary']['signs']), len(VOCABULARY['signs']))
             self.assertEqual(document['text'], 'Saya perlukan x-ray dan dua pil hari ini.')
             self.assertEqual(request.call_args.args[0].headers['X-ilmu-no-capture'], 'true')
             self.assertEqual(request.call_args.kwargs['timeout'], 15)
@@ -162,6 +162,22 @@ class IlmuTests(unittest.TestCase):
             self.assertEqual(analyze_text({'text': 'I need surgery.', 'vocabulary': VOCABULARY})['status'], 'authentication_failed')
         with patch.dict(os.environ, {'ILMU_API_KEY': 'test-only'}), patch('ilmu_language.urlopen', return_value=self.response(ANALYSIS, finish='length')):
             self.assertEqual(analyze_text({'text': 'I need surgery.', 'vocabulary': VOCABULARY})['status'], 'invalid_response')
+
+
+    def test_semantic_extraction_accepts_supported_times_and_rejects_others(self):
+        for time_value in ('today', 'yesterday', 'now', None,
+                           {'relation': 'since', 'value': 'last-night'},
+                           {'relation': 'duration', 'quantity': 3, 'unit': 'HARI'}):
+            analysis = {**ANALYSIS, 'clauses': [{**ANALYSIS['clauses'][0], 'time': time_value}]}
+            with patch.dict(os.environ, {'ILMU_API_KEY': 'test-only'}), patch('ilmu_language.urlopen', return_value=self.response(analysis)):
+                self.assertEqual(analyze_text({'text': 'I have a cough.', 'vocabulary': VOCABULARY})['status'], 'analyzed')
+        # HARI-INI is normalized to 'today' before validation and is accepted.
+        for time_value in ('tomorrow', 'last night', 'yesterday since',
+                           {'relation': 'duration', 'quantity': True, 'unit': 'HARI'},
+                           {'relation': 'since', 'value': 'tomorrow'}):
+            analysis = {**ANALYSIS, 'clauses': [{**ANALYSIS['clauses'][0], 'time': time_value}]}
+            with patch.dict(os.environ, {'ILMU_API_KEY': 'test-only'}), patch('ilmu_language.urlopen', return_value=self.response(analysis)):
+                self.assertEqual(analyze_text({'text': 'I have a cough.', 'vocabulary': VOCABULARY})['status'], 'invalid_response')
 
 
 if __name__ == '__main__': unittest.main()

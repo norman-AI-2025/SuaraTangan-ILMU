@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Avatar } from '../../engine/text-to-bim/playback.mjs';
 
-const videoUrls = import.meta.glob('/3D_avatar/v2/*.mp4', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const videoUrls = import.meta.glob('/3D_avatar/v2/**/*.mp4', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 export function AvatarPlayer({ clips, onComplete, autoPlay = false }: { clips: Avatar[]; onComplete?: () => void; autoPlay?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
