@@ -38,7 +38,7 @@ test('the local translator remains the offline fallback with identical behaviour
     assert.equal(plan.readyForPlayback, false, source);
   }
   // Input the local rules cannot parse, with no extractor: local unsupported plan.
-  const offline = await translateSemantic('I would like to get an x-ray done.');
+  const offline = await translateSemantic('I was hoping for an x-ray.');
   assert.equal(offline.gloss.length, 0);
   assert.notEqual(offline.prototypePreviewAvailable, true);
 });
@@ -151,17 +151,31 @@ test('the ILMU extractor is used only when local parsing fails and falls back on
   const local = await translateSemantic('I have a fever.', async () => { called++; return { status: 'analyzed', analysis: analysis() }; });
   assert.equal(called, 0);
   assert.deepEqual(local.gloss, ['SAYA', 'DEMAM']);
-  // Unparseable input reaches the extractor and adopts the verified analysis.
-  const plan = await translateSemantic('I would like to get an x-ray done.', async () => ({ status: 'analyzed', analysis: analysis({ meaning: 'I would like an x-ray.',
+  // Unparseable wording can offer a locally playable draft for user confirmation.
+  const plan = await translateSemantic('I was hoping for an x-ray.', async () => ({ status: 'analyzed', analysis: analysis({ meaning: 'I would like an x-ray.',
     clauses: [{ subject: 'SAYA', action: 'MAHU', signs: [{ sign: 'SINAR-X', quantity: null }], negated: false, connector: null, time: null }] }) }));
-  assert.equal(plan.matchSource, 'ilmu-semantics');
+  assert.equal(plan.matchSource, 'ilmu-draft');
+  assert.equal(plan.prototypePreviewAvailable, true);
+  assert.equal(plan.requiresMeaningConfirmation, true);
+  assert.equal(plan.interpretation, 'I would like an x-ray.');
   assert.deepEqual(plan.gloss, ['SAYA', 'MAHU', 'SINAR-X']);
   // Extractor failure returns the local unsupported draft with a status.
-  const failed = await translateSemantic('I would like to get an x-ray done.', async () => ({ status: 'provider_unavailable', analysis: null }));
+  const failed = await translateSemantic('I was hoping for an x-ray.', async () => ({ status: 'provider_unavailable', analysis: null }));
   assert.equal(failed.gloss.length, 0);
   assert.equal(failed.languageStatus, 'provider_unavailable');
-  const thrown = await translateSemantic('I would like to get an x-ray done.', async () => { throw new Error('offline'); });
+  const thrown = await translateSemantic('I was hoping for an x-ray.', async () => { throw new Error('offline'); });
   assert.equal(thrown.languageStatus, 'unavailable');
+});
+
+test('an ILMU draft with a mismatched caption or dropped quantity cannot play', async () => {
+  const clauses = [{ subject: 'SAYA', action: null, signs: [{ sign: 'DEMAM' }], negated: false, connector: null, time: null }];
+  for (const [source, meaning] of [
+    ['I am running a temperature.', 'I have a cough.'],
+    ['I am running a temperature for two days.', 'I have a fever.'],
+  ]) {
+    const plan = await translateSemantic(source, async () => ({ status: 'analyzed', analysis: analysis({ meaning, clauses }) }));
+    assert.equal(plan.prototypePreviewAvailable, false, source);
+  }
 });
 
 test('semantic vocabulary is complete and constrained to the manifest', () => {

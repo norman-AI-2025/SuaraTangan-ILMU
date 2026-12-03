@@ -180,7 +180,7 @@ export function interpretSemantics(source, analysis) {
   const verified = local.prototypePreviewAvailable
     && local.gloss.filter(sign => sign !== 'QUESTION').join('|') === construct.gloss.join('|');
   return planPlayback({ ...base, gloss: construct.gloss, nonManualMarkers: construct.markers, missingConcepts: [],
-    reviewReasons: verified ? [] : ['ILMU’s interpretation is a candidate. Its full meaning could not be independently verified; use the original text.'] });
+    reviewReasons: verified ? [] : ['ILMU’s interpretation could not be verified for playback. Edit or clarify your message.'] });
 
 }
 
@@ -351,6 +351,17 @@ export async function translateSemantic(text, extract) {
     const response = await extract(text);
     if (response?.status === 'analyzed') {
       const candidate = interpretSemantics(text, response.analysis);
+      if (candidate.translationStatus === 'REVIEW_REQUIRED' && !local.missingAssets.length
+        && !/\b(?:maybe|perhaps|possibly|might|mungkin|barangkali)\b/i.test(text)) {
+        const draft = translateSemanticLocal(candidate.interpretation);
+        // Check that the draft actually renders as proposed. The user must
+        // still confirm that it preserves the original meaning.
+        if (draft.prototypePreviewAvailable && draft.gloss.join('|') === candidate.gloss.join('|')
+          && !sourceDetail(candidate.interpretation, response.analysis).length) {
+          return { ...draft, source: text, interpretation: candidate.interpretation,
+            matchSource: 'ilmu-draft', requiresMeaningConfirmation: true };
+        }
+      }
       if (candidate.gloss.length || !local.gloss.length || response.analysis?.missing?.length) return candidate;
       return { ...local, languageStatus: 'invalid_response' };
     }

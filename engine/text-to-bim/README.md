@@ -10,14 +10,15 @@ glosses and status before any video plays.
    source and the manifest-derived registry. It returns a meaning and structured
    clauses; the browser builds the glosses itself. No model filename is used.
 3. The browser checks question intent, negation, quantities, time and other
-   critical details. An analysis that cannot be independently checked is a
-   review-only candidate, not a playable translation. Requests are time-limited;
+   critical details. A rewrite that passes these checks and independently
+   produces the proposed clips can be played after the user confirms its
+   meaning against the original. Unverified drafts remain blocked. Requests are time-limited;
    simultaneous identical requests share the same in-flight result without
    retaining completed patient messages in a cache.
 4. `playback.mjs` resolves gloss IDs to clips. `SUPPORTED` allows a
    clinician-confirmed prototype preview. `REVIEW_REQUIRED` shows a candidate
    and limitation; `UNSUPPORTED` identifies a missing asset or concept.
-   Blocked plans show the source text as an alternative.
+   Blocked plans return to editing without playing a partial sequence.
 
 The asset manifest is the registry's source of truth. An optional fourth element
 on each manifest row supplies aliases, category, phrases and contextual

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { assets } from '../../engine/text-to-bim/playback.mjs';
+import consultations from '../fixtures/consultations.json' with { type: 'json' };
 
 async function workbench(page) {
   await page.goto('/frontend-design-ILMU/index.html');
@@ -8,31 +9,54 @@ async function workbench(page) {
   await expect(page.getByRole('heading', { name: 'Text to BIM', exact: true })).toBeVisible();
 }
 
-test('blocked doctor questions can be shown verbatim without playing clips', async ({ page }) => {
+for (const { scenario, cases } of consultations) {
+  test(`all supported doctor lines play: ${scenario}`, async ({ page }) => {
+    await page.route('**/api/bim/language/semantics', route => route.abort());
+    await workbench(page);
+    for (const [message, status, gloss] of cases) {
+      if (status !== 'SUPPORTED') continue;
+      await page.getByLabel('Message to translate into BIM').fill(message);
+      await page.getByRole('button', { name: 'Review message' }).click();
+      await page.getByRole('button', { name: 'Yes, confirm' }).click();
+      await expect(page.locator('.avatar-caption')).toHaveText(`${gloss[0]} · 1 / ${gloss.length}`);
+      await page.getByRole('button', { name: 'New message' }).click();
+    }
+  });
+}
+
+test('blocked doctor questions stay editable without playing clips', async ({ page }) => {
   await page.route('**/api/bim/language/semantics', route => route.fulfill({ json: { status: 'provider_unavailable' } }));
   await workbench(page);
-  for (const message of ['Is it your left or right leg?', 'How severe is your pain, from one to ten?']) {
+  for (const message of ['Is it your left or right arm?', 'How severe is your pain, from one to twenty?']) {
     await page.getByLabel('Message to translate into BIM').fill(message);
     await page.getByRole('button', { name: 'Review message' }).click();
     await expect(page.getByRole('button', { name: 'Yes, confirm' })).toBeDisabled();
-    await page.getByRole('button', { name: 'Show original text to patient' }).click();
-    await expect(page.getByRole('heading', { name: 'Doctor’s written message' })).toBeVisible();
-    await expect(page.locator('.bim-live-message')).toHaveText(message);
+    await expect(page.getByRole('button', { name: 'Show original text to patient' })).toHaveCount(0);
     await expect(page.locator('.avatar-player')).toHaveCount(0);
-    await page.getByRole('button', { name: 'New message' }).click();
+    await page.getByRole('button', { name: 'No, edit message' }).click();
+    await expect(page.getByLabel('Message to translate into BIM')).toHaveValue(message);
   }
 });
 
-test('the fever question plays the opener before the sentence', async ({ page }) => {
+test('scripted questions play the opener and keep the full question visible', async ({ page }) => {
   await workbench(page);
-  await page.getByLabel('Message to translate into BIM').fill('do you have fever today ?');
-  await page.getByRole('button', { name: 'Review message' }).click();
-  await page.getByRole('button', { name: 'Yes, confirm' }).click();
-  await expect(page.locator('.avatar-caption')).toHaveText('QUESTION · 1 / 4');
-  const video = page.locator('.avatar-player video');
-  await expect.poll(() => video.evaluate(el => el.readyState)).toBeGreaterThanOrEqual(2);
-  await video.evaluate(el => { el.currentTime = el.duration - 0.05; });
-  await expect(page.locator('.avatar-caption')).toHaveText('HARI-INI · 2 / 4');
+  for (const [message, firstSign, count] of [
+    ['do you have fever today ?', 'HARI-INI', 4],
+    ['Is it your left or right leg?', 'KAKI', 4],
+    ['How severe is your pain, from one to ten?', 'SAKIT', 5],
+    ['Have you taken your medicine?', 'AWAK', 4],
+  ]) {
+    await page.getByLabel('Message to translate into BIM').fill(message);
+    await page.getByRole('button', { name: 'Review message' }).click();
+    await page.getByRole('button', { name: 'Yes, confirm' }).click();
+    await expect(page.locator('.bim-live-message')).toHaveText(message);
+    await expect(page.locator('.avatar-caption')).toHaveText(`QUESTION · 1 / ${count}`);
+    const video = page.locator('.avatar-player video');
+    await expect.poll(() => video.evaluate(el => el.readyState)).toBeGreaterThanOrEqual(2);
+    await video.evaluate(el => { el.currentTime = el.duration - 0.05; });
+    await expect(page.locator('.avatar-caption')).toHaveText(`${firstSign} · 2 / ${count}`);
+    await page.getByRole('button', { name: 'New message' }).click();
+  }
 });
 
 test('local translation, explicit review and real multi-clip playback', async ({ page }) => {
@@ -105,6 +129,19 @@ test('all registered avatar assets load and decode in the browser', async ({ pag
   expect(failures).toEqual([]);
 });
 
+test('the full X-ray request confirms and plays without ILMU', async ({ page }) => {
+  const calls = [];
+  await page.route('**/api/bim/language/semantics', route => { calls.push(route.request().url()); return route.abort(); });
+  await workbench(page);
+  await page.getByLabel('Message to translate into BIM').fill('I would like to get an X-ray done.');
+  await page.getByRole('button', { name: 'Review message' }).click();
+  const card = page.getByRole('region', { name: 'Translation result' });
+  await expect(card.getByText('YOUR MESSAGE', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Yes, confirm' }).click();
+  await expect(page.locator('.avatar-caption')).toHaveText('SAYA · 1 / 3');
+  expect(calls).toEqual([]);
+});
+
 test('ILMU semantics is a reviewed proposal, and input edits invalidate it', async ({ page }) => {
   await page.route('**/api/bim/language/status', route => route.fulfill({ json: { configured: true, model: 'test' } }));
   await page.route('**/api/bim/language/semantics', route => route.fulfill({ json: {
@@ -115,14 +152,20 @@ test('ILMU semantics is a reviewed proposal, and input edits invalidate it', asy
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await page.getByLabel('Message to translate into BIM').fill('I am running a temperature.');
   await page.getByRole('button', { name: 'Review message' }).click();
-  await page.getByText('See BIM signs and translation details', { exact: true }).click();
-  await expect(page.getByText(/ILMU SUGGESTION/)).toBeVisible();
+  await expect(page.getByText('Original message: I am running a temperature.')).toBeVisible();
+  const card = page.getByRole('region', { name: 'Translation result' });
+  await expect(card.getByText('ILMU Suggested', { exact: true })).toBeVisible();
+  await expect(card.getByText('I have a fever.', { exact: true })).toBeVisible();
   await expect(page.locator('.avatar-player')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Yes, confirm' }).click();
+  await expect(page.locator('.avatar-caption')).toHaveText('SAYA · 1 / 2');
+  await page.getByRole('button', { name: 'Back to confirmation' }).click();
   await page.getByRole('button', { name: 'No, edit message' }).click();
   await page.getByLabel('Message to translate into BIM').fill('I have a fever for three days.');
   await expect(page.locator('.bim-result')).toHaveCount(0);
   await page.getByRole('button', { name: 'Review message' }).click();
   await expect(page.getByRole('button', { name: 'Yes, confirm' })).toBeEnabled();
+  await expect(card.getByText('YOUR MESSAGE', { exact: true })).toBeVisible();
 });
 
 test('failed video loading stops the sequence and never skips the missing sign', async ({ page }) => {

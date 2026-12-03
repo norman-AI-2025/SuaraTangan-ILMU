@@ -1,5 +1,6 @@
 import rules from './rules.json' with { type: 'json' };
 import { assets, planPlayback, translateLocal } from './playback.mjs';
+import { conceptFor } from './meaning.mjs';
 
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[’]/g, "'").replace(/[-–]/g, ' ').replace(/\s+/g, ' ').trim();
 export const subjects = { i: 'SAYA', saya: 'SAYA', aku: 'SAYA', you: 'AWAK', awak: 'AWAK', anda: 'AWAK', he: 'DIA', she: 'DIA', dia: 'DIA', we: 'KITA', kami: 'KAMI', kita: 'KITA', doctor: 'DOKTOR', 'the doctor': 'DOKTOR', doktor: 'DOKTOR', nurse: 'JURURAWAT', 'the nurse': 'JURURAWAT', jururawat: 'JURURAWAT', 'the patient': 'PESAKIT', pesakit: 'PESAKIT' };
@@ -28,12 +29,20 @@ for (const category of ['body', 'symptom', 'feeling', 'condition', 'medicine']) 
 for (const [word, gloss] of Object.entries({ 'x ray': 'SINAR-X', 'xray': 'SINAR-X', pills: 'PIL', tablets: 'PIL', 'a temperature': 'DEMAM', temperature: 'DEMAM', coughing: 'BATUK' })) entities.set(word, [gloss]);
 const numbers = { ...rules.lexicons.quantity, satu: '1', dua: '2', tiga: '3', empat: '4', lima: '5', enam: '6', tujuh: '7', lapan: '8', sembilan: '9', sepuluh: '10' };
 
+function entitySigns(value) {
+  const sign = conceptFor(value);
+  if (sign && entities.has(normalize(sign))) return [sign];
+  return entities.get(value);
+}
+
 function entity(value) {
   if (/^(?:a|an) (?:pill|tablet)$/.test(value)) return ['1', 'PIL'];
   const raw = value.replace(/^(?:the|a|an) /, '');
-  if (entities.has(raw)) return entities.get(raw);
+  const direct = entitySigns(value) ?? entitySigns(raw);
+  if (direct) return direct;
   const quantity = raw.match(/^(\d+|one|two|three|four|five|six|seven|eight|nine|ten|satu|dua|tiga|empat|lima|enam|tujuh|lapan|sembilan|sepuluh) (.+)$/);
-  if (quantity && entities.has(quantity[2])) return [numbers[quantity[1]] ?? quantity[1], ...entities.get(quantity[2])];
+  const counted = quantity && entitySigns(quantity[2]);
+  if (counted) return [numbers[quantity[1]] ?? quantity[1], ...counted];
   return null;
 }
 

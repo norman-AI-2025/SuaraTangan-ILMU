@@ -10,6 +10,13 @@ for (const { scenario, cases } of consultations) {
       const plan = translateSemanticLocal(source);
       assert.deepEqual([plan.translationStatus, plan.gloss], [status, gloss], source);
       assert.equal(plan.prototypePreviewAvailable, status === 'SUPPORTED', source);
+      if (status === 'SUPPORTED') {
+        const transcript = source.toLowerCase().replace(/[.!?]$/, '').replaceAll('-', ' ')
+          .replace(/\b(?:a|an|the) /g, '').replace('small amounts of', 'small amount of')
+          .replace(/^kulit awak bengkak$/, 'adakah kulit awak bengkak');
+        const spoken = translateSemanticLocal(transcript);
+        assert.deepEqual([spoken.translationStatus, spoken.gloss], [status, gloss], transcript);
+      }
       for (const clip of plan.clips) {
         assert.ok(existsSync(new URL('../3D_avatar/v2/' + clip.file, import.meta.url)), clip.file);
       }
@@ -25,6 +32,7 @@ test('polite paraphrases, permission, mixed language and compound actions preser
     ['Awak boleh duduk sekarang.', ['AWAK', 'BOLEH', 'DUDUK', 'SEKARANG']],
     ['Sila take a seat dan tunggu.', ['TOLONG', 'DUDUK', 'DAN', 'TUNGGU']],
     ['Please consume a small amount of water.', ['TOLONG', 'MINUM', 'AIR', 'SEDIKIT-QUANTITY']],
+    ['please rest and drink small amount of water', ['TOLONG', 'REHAT', 'DAN', 'MINUM', 'AIR', 'SEDIKIT-QUANTITY']],
     ['Do not take this medicine.', ['JANGAN', 'AMBIL', 'UBAT', 'INI']],
     ['Take two pills.', ['AMBIL', '2', 'PIL']],
     ['Saya demam dan batuk.', ['SAYA', 'DEMAM', 'DAN', 'BATUK']],
@@ -39,6 +47,22 @@ const model = (signs, overrides = {}) => ({
   meaning: 'Model proposal', intent: 'statement', polarity: 'positive', tense: 'present', missing: [],
   clauses: [{ subject: null, action: null, signs: signs.map(sign => ({ sign })), negated: false, time: null }],
   ...overrides,
+});
+
+test('registered library synonyms work alone and inside supported clauses', () => {
+  for (const [source, expected] of [
+    ['Radiography.', ['SINAR-X']],
+    ['throw up', ['MUNTAH']],
+    ['I need radiography.', ['SAYA', 'PERLU', 'SINAR-X']],
+    ['I have swelling.', ['SAYA', 'BENGKAK']],
+  ]) {
+    const plan = translateSemanticLocal(source);
+    assert.equal(plan.prototypePreviewAvailable, true, source);
+    assert.deepEqual(plan.gloss, expected, source);
+  }
+  for (const source of ['I have severe swelling.', 'Swelling?']) {
+    assert.equal(translateSemanticLocal(source).prototypePreviewAvailable, false, source);
+  }
 });
 
 test('unsafe substitutions, missing detail and malformed responses cannot play', () => {

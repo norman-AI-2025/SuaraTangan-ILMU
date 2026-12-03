@@ -175,8 +175,8 @@
     "cases": [
       [
         "Is it your left or right leg?",
-        "UNSUPPORTED",
-        []
+        "SUPPORTED",
+        ["QUESTION", "KAKI", "KIRI", "KANAN"]
       ],
       [
         "Please show me where it hurts.",
@@ -190,8 +190,8 @@
       ],
       [
         "How severe is your pain, from one to ten?",
-        "UNSUPPORTED",
-        []
+        "SUPPORTED",
+        ["QUESTION", "SAKIT", "BERAPA", "1", "10"]
       ],
       [
         "Can you stand?",
@@ -267,8 +267,8 @@
       ],
       [
         "Have you taken your medicine?",
-        "UNSUPPORTED",
-        []
+        "SUPPORTED",
+        ["QUESTION", "AWAK", "AMBIL", "UBAT"]
       ],
       [
         "Please sit down.",

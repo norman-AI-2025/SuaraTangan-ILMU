@@ -16,10 +16,11 @@ export function conceptFor(phrase) {
 
 const commands = new Set(['DUDUK', 'REHAT', 'TUNGGU', 'BERDIRI']);
 function command(text) {
+  if (text === 'take seat') return ['DUDUK'];
   const concept = conceptFor(text);
   if (commands.has(concept)) return [concept];
   if (/^(?:open (?:your )?mouth|buka mulut)$/.test(text)) return ['BUKA', 'MULUT'];
-  if (/^(?:(?:drink|consume) (?:a small amount of |small amounts of )?water|minum air(?: sedikit)?)$/.test(text)) {
+  if (/^(?:(?:drink|consume) (?:(?:a )?small amount of |small amounts of )?water|minum air(?: sedikit)?)$/.test(text)) {
     return ['MINUM', 'AIR', ...(/small amount|sedikit/.test(text) ? ['SEDIKIT-QUANTITY'] : [])];
   }
   if (/^(?:breathe in slowly|tarik nafas perlahan)$/.test(text)) return ['TARIK', 'NAFAS', 'PERLAHAN'];
@@ -53,6 +54,10 @@ export function matchMeaning(source) {
     }
     const need = text.match(/^(?:you (?:need|require)|awak perlu) (?:an? )?(.+)$/);
     if (need && conceptFor(need[1]) === 'SINAR-X') return { gloss: ['AWAK', 'PERLU', 'SINAR-X'] };
+    const request = text.match(/^i (?:would like|want) (?:to (?:get|have) )?(?:an? )?(.+?)(?: done)?$/);
+    if (request && conceptFor(request[1]) === 'SINAR-X') {
+      return { gloss: ['SAYA', 'MAHU', 'SINAR-X'] };
+    }
     if (/^(?:you need emergency help now|awak perlu bantuan kecemasan sekarang)$/.test(text)) {
       return { gloss: ['AWAK', 'PERLU', 'BANTUAN', 'KECEMASAN', 'SEKARANG'] };
     }
@@ -67,7 +72,18 @@ export function matchMeaning(source) {
         ...clauses.flatMap((clause, index) => index ? ['DAN', ...clause] : clause)] };
     }
   }
-  const fever = text.match(/^(?:do you have (?:a )?fever|are you running a fever|adakah awak demam)( today| hari ini)?$/);
+  const fever = text.match(/^(?:do you have (?:a )?fever|are you running (?:a )?fever|adakah awak demam)( today| hari ini)?$/);
+  // Scripted demo sequences. Keep the original question as the playback caption
+  // for details the individual clips cannot express (choice, range, completion).
+  if (text === 'is it your left or right leg') {
+    return { gloss: ['KAKI', 'KIRI', 'KANAN'], kind: 'choice-question' };
+  }
+  if (/^how severe is your pain,? from (?:one|1) to (?:ten|10)$/.test(text)) {
+    return { gloss: ['SAKIT', 'BERAPA', '1', '10'], kind: 'quantity-question' };
+  }
+  if (text === 'have you taken your medicine') {
+    return { gloss: ['AWAK', 'AMBIL', 'UBAT'], kind: 'yes-no-question' };
+  }
   const onset = text.match(/^(?:when did your (.+) start|since when have you been experiencing (.+))$/);
   if (/^(?:when did your skin start itching|bila kulit awak mula gatal)$/.test(text)) {
     return { gloss: ['BILA', 'SEJAK', 'AWAK', 'KULIT', 'GATAL-GATAL'], kind: 'when-question' };
@@ -77,7 +93,8 @@ export function matchMeaning(source) {
   let gloss;
   if (fever) gloss = [...(fever[1] ? ['HARI-INI'] : []), 'AWAK', 'DEMAM'];
   else if (/^(?:are you (?:having|experiencing) difficulty breathing|adakah awak susah nafas)$/.test(text)) gloss = ['AWAK', 'SUSAH', 'NAFAS'];
-  else if (/^(?:is your skin swollen|have you noticed swelling on your skin|kulit awak bengkak)$/.test(text) && (question || /^(?:is|have) /.test(text))) gloss = ['AWAK', 'KULIT', 'BENGKAK'];
+  else if (/^(?:is your skin swollen|have you noticed swelling on your skin|adakah kulit awak bengkak)$/.test(text)
+    || (question && text === 'kulit awak bengkak')) gloss = ['AWAK', 'KULIT', 'BENGKAK'];
   else if (/^can you (?:stand|drink water)$/.test(text)) gloss = ['AWAK', 'BOLEH', ...command(text.slice(8).trim())];
   return gloss ? { gloss, kind: 'yes-no-question' } : null;
 }

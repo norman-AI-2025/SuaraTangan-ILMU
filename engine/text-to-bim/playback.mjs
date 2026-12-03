@@ -2,6 +2,7 @@ import manifest from './avatar-manifest.json' with { type: 'json' };
 import rules from './rules.json' with { type: 'json' };
 import { vocabulary } from './vocabulary.mjs';
 import { translate } from './index.mjs';
+import { conceptFor } from './meaning.mjs';
 
 export const assets = vocabulary;
 const byGloss = new Map(assets.map(asset => [asset.gloss, asset]));
@@ -58,7 +59,13 @@ export function translateLocal(text) {
   const candidate = catalogue.filter(entry => [entry.text, entry.ms, ...(entry.result.gloss.length === 1 ? [entry.result.gloss[0].replaceAll('-', ' ')] : [])]
     .some(value => normalize(value) === normalize(text)));
   if (candidate.length === 1) return planPlayback({ ...candidate[0].result, source: text, interpretation: candidate[0].text, matchSource: 'local' });
-  return planPlayback({ ...translate(text), interpretation: text, matchSource: 'local' });
+  const result = translate(text);
+  if (!result.gloss.length && result.status === 'unsupported' && !/[?؟]/.test(text)) {
+    const sign = conceptFor(text.trim().replace(/[.!]$/, ''));
+    if (sign) return planPlayback({ ...result, formulaId: 'LEXICON', status: 'requires_validation',
+      gloss: [sign], issues: [], unsupportedVocabulary: [], interpretation: text, matchSource: 'local' });
+  }
+  return planPlayback({ ...result, interpretation: text, matchSource: 'local' });
 }
 
 export function selectInterpretation(text, id) {
