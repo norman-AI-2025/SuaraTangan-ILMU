@@ -184,8 +184,8 @@
         [
           "TOLONG",
           "TUNJUK",
-          "MANA",
-          "SAKIT"
+          "SAKIT",
+          "MANA"
         ]
       ],
       [
@@ -227,7 +227,6 @@
         [
           "TOLONG",
           "DUDUK",
-          "DAN",
           "TUNGGU"
         ]
       ],
@@ -303,6 +302,22 @@
           "SEKARANG"
         ]
       ]
+    ]
+  },
+  {
+    "scenario": "Fever, headache and fatigue",
+    "cases": [
+      ["Where does it hurt?", "SUPPORTED", ["QUESTION", "AWAK", "SAKIT", "MANA"]],
+      ["Are you tired?", "SUPPORTED", ["QUESTION", "AWAK", "PENAT"]],
+      ["Please sit and wait.", "SUPPORTED", ["TOLONG", "DUDUK", "TUNGGU"]]
+    ]
+  },
+  {
+    "scenario": "Shoulder pain and swelling",
+    "cases": [
+      ["Please show me where it hurts.", "SUPPORTED", ["TOLONG", "TUNJUK", "SAKIT", "MANA"]],
+      ["Is your shoulder swollen?", "SUPPORTED", ["QUESTION", "AWAK", "BAHU", "BENGKAK"]],
+      ["Please sit and wait.", "SUPPORTED", ["TOLONG", "DUDUK", "TUNGGU"]]
     ]
   }
 ]

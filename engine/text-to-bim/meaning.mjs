@@ -24,7 +24,7 @@ function command(text) {
     return ['MINUM', 'AIR', ...(/small amount|sedikit/.test(text) ? ['SEDIKIT-QUANTITY'] : [])];
   }
   if (/^(?:breathe in slowly|tarik nafas perlahan)$/.test(text)) return ['TARIK', 'NAFAS', 'PERLAHAN'];
-  if (/^(?:show me where it hurts|tunjuk mana sakit)$/.test(text)) return ['TUNJUK', 'MANA', 'SAKIT'];
+  if (/^(?:show me where it hurts|tunjuk mana sakit)$/.test(text)) return ['TUNJUK', 'SAKIT', 'MANA'];
   const take = text.match(/^(?:take|ambil) (this medicine|ubat ini|(?:\d+|one|two|three|satu|dua|tiga) (?:pills?|pil))$/);
   if (take) {
     if (/medicine|ubat/.test(take[1])) return ['AMBIL', 'UBAT', 'INI'];
@@ -39,6 +39,7 @@ export function matchMeaning(source) {
   const text = normalizeMeaning(source).replace(/[.!?؟]$/, '').trim();
   const question = /[?؟]\s*$/.test(source);
   if (!question) {
+    if (text === 'please sit and wait') return { gloss: ['TOLONG', 'DUDUK', 'TUNGGU'] };
     const body = text.match(/^(?:my skin is|kulit saya) (swollen|bengkak|itchy|gatal)$/);
     if (body) return { gloss: ['SAYA', 'KULIT', /itchy|gatal/.test(body[1]) ? 'GATAL-GATAL' : 'BENGKAK'] };
     const symptoms = text.match(/^(i have |i feel |saya (?:ada |rasa )?)(.+)$/);
@@ -73,6 +74,9 @@ export function matchMeaning(source) {
     }
   }
   const fever = text.match(/^(?:do you have (?:a )?fever|are you running (?:a )?fever|adakah awak demam)( today| hari ini)?$/);
+  if (text === 'where does it hurt') {
+    return { gloss: ['AWAK', 'SAKIT', 'MANA'], kind: 'where-question' };
+  }
   // Scripted demo sequences. Keep the original question as the playback caption
   // for details the individual clips cannot express (choice, range, completion).
   if (text === 'is it your left or right leg') {
@@ -92,6 +96,8 @@ export function matchMeaning(source) {
   if (onsetConcept === 'SAKIT-PERUT') return { gloss: ['BILA', 'SEJAK', 'AWAK', onsetConcept], kind: 'when-question' };
   let gloss;
   if (fever) gloss = [...(fever[1] ? ['HARI-INI'] : []), 'AWAK', 'DEMAM'];
+  else if (/^(?:are you tired|adakah awak penat)$/.test(text)) gloss = ['AWAK', 'PENAT'];
+  else if (/^(?:is your shoulder swollen|adakah bahu awak bengkak)$/.test(text)) gloss = ['AWAK', 'BAHU', 'BENGKAK'];
   else if (/^(?:are you (?:having|experiencing) difficulty breathing|adakah awak susah nafas)$/.test(text)) gloss = ['AWAK', 'SUSAH', 'NAFAS'];
   else if (/^(?:is your skin swollen|have you noticed swelling on your skin|adakah kulit awak bengkak)$/.test(text)
     || (question && text === 'kulit awak bengkak')) gloss = ['AWAK', 'KULIT', 'BENGKAK'];

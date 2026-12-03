@@ -8,7 +8,7 @@ export function AvatarPlayer({ clips, onComplete, autoPlay = false }: { clips: A
   const container = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(autoPlay);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(1.25);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const clip = clips[index];
@@ -16,6 +16,7 @@ export function AvatarPlayer({ clips, onComplete, autoPlay = false }: { clips: A
   useEffect(() => {
     const element = video.current;
     if (!element) return;
+    element.defaultPlaybackRate = speed;
     element.playbackRate = speed;
     if (playing) void element.play().catch(() => {
       setPlaying(false);

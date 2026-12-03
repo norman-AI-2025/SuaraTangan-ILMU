@@ -73,12 +73,15 @@ test('local translation, explicit review and real multi-clip playback', async ({
   await page.getByRole('button', { name: 'Yes, confirm' }).click();
   await expect(page.getByRole('heading', { name: 'BIM video playback' })).toBeVisible();
   const video = page.locator('.avatar-player video');
+  await expect(page.getByRole('combobox', { name: 'Speed', exact: true })).toHaveValue('1.25');
+  await expect.poll(() => video.evaluate(el => el.playbackRate)).toBe(1.25);
   await expect.poll(() => video.evaluate(el => el.readyState)).toBeGreaterThanOrEqual(2);
   await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(0);
   // Advance the real decoder near the end, then let the ended event drive sequencing.
   await video.evaluate(el => { el.currentTime = el.duration - 0.05; });
   await expect(page.locator('.avatar-caption')).toHaveText('DEMAM · 2 / 2');
   await expect.poll(() => video.evaluate(el => el.currentTime)).toBeGreaterThan(0);
+  await expect.poll(() => video.evaluate(el => el.playbackRate)).toBe(1.25);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect.poll(() => video.evaluate(el => el.paused)).toBe(true);
   await page.getByRole('button', { name: 'Back to confirmation' }).click();
