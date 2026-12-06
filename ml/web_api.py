@@ -267,9 +267,9 @@ def main():
     parser.add_argument('--port',type=int,default=18765)
     args=parser.parse_args()
     bridge=Bridge()
-    server=LocalServer(('127.0.0.1',args.port),Handler)
+    server=LocalServer(('0.0.0.0',args.port),Handler)
     server.bridge=bridge
-    print(f'BIM inference ready at http://127.0.0.1:{args.port}',flush=True)
+    print(f'BIM inference listening on 0.0.0.0:{args.port}',flush=True)
     try: server.serve_forever()
     finally:
         server.server_close()
