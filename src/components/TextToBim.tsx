@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Mic, ArrowRight } from 'lucide-react';
 import { assets, type Avatar, type PlaybackPlan } from '../../engine/text-to-bim/playback.mjs';
 import { translateMessage } from '../services/ilmu';
-import { SpeechInput } from '../services/speech';
+import { SpeechInput, type SpeechPackInstaller } from '../services/speech';
 import { AvatarPlayer } from './AvatarPlayer';
+import { SpeechPackSetup } from './SpeechPackSetup';
 import { TranslationConfirmation } from './TranslationConfirmation';
 import './translation.css';
 
-export function TextToBim({ initialText = '', initialTab = 'translate', voiceFirst = true, onPatientResponse, onDraftChange, onConfirmed }: { initialText?: string; initialTab?: 'translate' | 'library'; voiceFirst?: boolean; onPatientResponse?: () => void; onDraftChange?: (text: string) => void; onConfirmed?: (text: string) => void }) {
+export function TextToBim({ initialText = '', initialTab = 'translate', voiceFirst = true, onPatientResponse, onDraftChange, onConfirmed, showProposedSigns = false, patientResponseLabel = 'Start patient response' }: { initialText?: string; initialTab?: 'translate' | 'library'; voiceFirst?: boolean; onPatientResponse?: () => void; onDraftChange?: (text: string) => void; onConfirmed?: (text: string) => void; showProposedSigns?: boolean; patientResponseLabel?: string }) {
   const [text, setText] = useState(initialText);
   const [search, setSearch] = useState('');
   const [plan, setPlan] = useState<PlaybackPlan | null>(null);
@@ -15,6 +16,7 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
   const [step, setStep] = useState<'input' | 'confirm' | 'playback'>('input');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [installSpeechPack, setInstallSpeechPack] = useState<SpeechPackInstaller>();
   const [listening, setListening] = useState(false);
   const [language, setLanguage] = useState('en-SG');
   const [voiceInput, setVoiceInput] = useState(voiceFirst);
@@ -50,19 +52,25 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
     finally { if (current === run.current) setBusy(false); }
   };
   const record = async () => {
-    if (listening) { speech.current.finish('browser'); setListening(false); return; }
-    if (!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) { setError('Speech recognition is unavailable in this browser. Type your message or use Chrome/Edge.'); return; }
-    setError(''); setListening(true);
-    const source = await speech.current.start({ mode: 'success', forceMock: false, turn: 0, language,
+    if (listening) { speech.current.endRecording(); return; }
+    setError(''); setInstallSpeechPack(undefined); setListening(true);
+    void speech.current.start({ mode: 'success', forceMock: false, turn: 0, language,
       onText: value => edit(value), onLevel: level => {
         const target = Math.max(0, Math.min(1, level));
         voiceEnergy.current += (target - voiceEnergy.current) * (target > voiceEnergy.current ? 0.3 : 0.12);
         voiceOrb.current?.style.setProperty('--voice-energy', voiceEnergy.current.toFixed(3));
       },
-      onFinish: result => { edit(result.transcript); setListening(false); void translate(result.transcript); },
-      onError: message => { setError(message); setListening(false); },
+      onFinish: result => {
+        setListening(false);
+        if (!result.transcript) {
+          setError('No speech was detected. Try again or use text input.');
+          return;
+        }
+        edit(result.transcript);
+        void translate(result.transcript);
+      },
+      onError: (message, install) => { setError(message); setInstallSpeechPack(() => install); setListening(false); },
     });
-    if (source === 'failed') setListening(false);
   };
   const visibleAssets = assets.filter(asset => `${asset.en} ${asset.gloss}`.toLowerCase().includes(search.toLowerCase()));
   const hasIlmuSuggestion = !!plan?.matchSource.startsWith('ilmu')
@@ -71,7 +79,7 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
     <h2>BIM video playback</h2><p className="bim-live-message">{plan.interpretation}</p>
     <p className="bim-notice">Unvalidated avatar preview · Check the signs and meaning with a BIM reviewer.</p>
     <AvatarPlayer key={plan.clips.map(clip => clip.file).join('|')} clips={plan.clips} autoPlay/>
-    <div className="bim-live-controls"><button onClick={() => setStep('confirm')}>Back to confirmation</button><button onClick={() => edit('')}>New message</button>{onPatientResponse && <button onClick={onPatientResponse}>Start patient response</button>}</div>
+    <div className="bim-live-controls"><button onClick={() => setStep('confirm')}>Back to confirmation</button><button onClick={() => edit('')}>New message</button>{onPatientResponse && <button onClick={onPatientResponse}>{patientResponseLabel}</button>}</div>
   </div>;
   if (step === 'confirm' && plan) return <TranslationConfirmation
     message={plan.interpretation} messageLabel={hasIlmuSuggestion ? 'ILMU Suggested' : undefined}
@@ -84,9 +92,10 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
     details={<>{!hasIlmuSuggestion && <p>Original message: {text}</p>}
       {plan.originalWordingUsed && <p>Your original wording is retained. ILMU’s expanded caption was discarded; the sign sequence matches the literal list you entered.</p>}
       {!hasIlmuSuggestion && <span className="bim-eyebrow">{plan.matchSource.startsWith('ilmu') ? 'ILMU ANALYSIS' : 'LOCAL MATCH'}</span>}
-      <div className="bim-gloss">{plan.gloss.map((gloss, i) => <span key={`${i}-${gloss}`}>{gloss}</span>)}</div>
+      {!showProposedSigns && <div className="bim-gloss">{plan.gloss.map((gloss, i) => <span key={`${i}-${gloss}`}>{gloss}</span>)}</div>}
       <p>Unvalidated avatar preview · Confirm that all details of your message are preserved.</p></>}>
     <div className="confirmation-blockers">
+      {showProposedSigns && !!plan.gloss.length && <section aria-label="Proposed BIM signs"><p>Proposed BIM signs</p><div className="bim-gloss">{plan.gloss.map((gloss, i) => <span key={`${i}-${gloss}`}>{gloss}</span>)}</div></section>}
       {hasIlmuSuggestion && <p><strong>Original message:</strong> {text}</p>}
       <p role="status">Translation status: {plan.translationStatus.replaceAll('_', ' ')}</p>
       {plan.reviewReasons.map(reason => <p key={reason}>{reason}</p>)}
@@ -102,7 +111,7 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
     <div className="bim-heading"><div><span className="bim-eyebrow">ENGLISH / BAHASA MELAYU → BIM</span><h2>{initialTab === 'library' ? 'Avatar library' : 'Text to BIM'}</h2></div></div>
     {initialTab !== 'library' ? <>
       {voiceInput ? <div className="voice-wrap">
-        <label className="voice-language">Speech language <select aria-label="Speech language" value={language} onChange={event => setLanguage(event.target.value)} disabled={listening || busy}><option value="en-SG">English</option><option value="ms-MY">Bahasa Melayu</option></select></label>
+        <label className="voice-language">Speech language <select aria-label="Speech language" value={language} onChange={event => { setLanguage(event.target.value); setError(''); setInstallSpeechPack(undefined); }} disabled={listening || busy}><option value="en-SG">English</option><option value="ms-MY">Bahasa Melayu</option></select></label>
         <p className="voice-draft" aria-live="polite">{text || 'What would you like to say?'}</p>
         <button ref={voiceOrb} className={`voice-orb ${listening ? 'listening' : ''}`} disabled={busy} onClick={() => void record()} aria-pressed={listening} aria-label={listening ? 'Stop speaking' : 'Start speaking'}>
           <span className="speaking-globe"><video src={new URL('../../frontend-design-ILMU/speaking-globe.mp4', import.meta.url).href} autoPlay muted loop playsInline/></span>
@@ -123,6 +132,7 @@ export function TextToBim({ initialText = '', initialTab = 'translate', voiceFir
       <div className="bim-asset-grid">{visibleAssets.map(asset => <button key={asset.file} onClick={() => setClips([asset])}><strong>{asset.gloss}</strong><span>{asset.en}</span><small>Preview clip →</small></button>)}</div>
     </>}
     {error && <p className="bim-error" role="alert">{error}</p>}
+    {voiceInput && installSpeechPack && <SpeechPackSetup install={installSpeechPack}/>}
     {!!clips.length && <section ref={preview} className="bim-preview"><div className="bim-heading"><h3>Avatar preview</h3><button onClick={() => setClips([])}>Close preview</button></div><AvatarPlayer key={clips.map(clip => clip.file).join('|')} clips={clips}/></section>}
   </div>;
 }

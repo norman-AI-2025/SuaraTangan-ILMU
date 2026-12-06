@@ -17,15 +17,55 @@ type Result = { transcript: string; source: 'browser' | 'mock' };
 type SpeechResult = { transcript: string; isFinal: boolean };
 type SpeechEvent = { results: ArrayLike<ArrayLike<SpeechResult>> };
 type BrowserRecognizer = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: SpeechEvent) => void) | null; onerror: ((event: { error: string }) => void) | null; onend: (() => void) | null; start: () => void; stop: () => void; abort: () => void };
-type SpeechWindow = Window & { SpeechRecognition?: new () => BrowserRecognizer; webkitSpeechRecognition?: new () => BrowserRecognizer };
+type LocalSpeechOptions = { langs: string[]; processLocally: true };
+type LocalSpeechStatus = 'available' | 'downloadable' | 'downloading' | 'unavailable';
+type SpeechConstructor = {
+  new (): BrowserRecognizer & { processLocally?: boolean };
+  available?: (options: LocalSpeechOptions) => Promise<LocalSpeechStatus>;
+  install?: (options: LocalSpeechOptions) => Promise<boolean>;
+};
+type SpeechWindow = Window & { SpeechRecognition?: SpeechConstructor; webkitSpeechRecognition?: SpeechConstructor };
+export type SpeechPackInstaller = () => Promise<boolean>;
+
+async function findLocalSpeech(ctor: SpeechConstructor, language: string) {
+  // Some browsers offer a US English pack but no Singapore English pack.
+  const languages = language === 'en-SG' ? [language, 'en-US'] : [language];
+  let install: SpeechPackInstaller | undefined;
+  for (const lang of languages) {
+    const options: LocalSpeechOptions = { langs: [lang], processLocally: true };
+    let status: LocalSpeechStatus | undefined;
+    try { status = await ctor.available?.(options); } catch { continue; }
+    if (status === 'available') return { lang };
+    if (!install && (status === 'downloadable' || status === 'downloading') && ctor.install) {
+      const downloadPack = ctor.install.bind(ctor);
+      install = () => downloadPack(options);
+    }
+  }
+  if (install) return { install };
+}
+
+function recognitionError(code: string, canInstall = false) {
+  switch (code) {
+    case 'network': return canInstall
+      ? 'The browser could not reach its speech recognition service. Download the on-device speech pack or switch to text input.'
+      : 'The browser could not reach its speech recognition service. If you are using an embedded preview, open the app directly in Chrome, or switch to text input.';
+    case 'not-allowed':
+    case 'service-not-allowed': return 'The browser blocked speech recognition. Check your microphone and speech permissions, or switch to text input.';
+    case 'audio-capture': return 'The browser could not capture microphone audio. Check your microphone or switch to text input.';
+    case 'no-speech': return 'No speech was detected. Try again or switch to text input.';
+    case 'language-not-supported': return 'The browser does not support speech recognition for this language. Switch to text input.';
+    default: return 'The browser could not recognise speech. Try again or switch to text input.';
+  }
+}
 
 export class SpeechInput {
-  private recognizer: BrowserRecognizer | null = null;
+  private recognizer: InstanceType<SpeechConstructor> | null = null;
   private stream: MediaStream | null = null;
   private context: AudioContext | null = null;
   private frame = 0;
   private timer: number | null = null;
   private silenceTimer: number | null = null;
+  private finalResultTimer: number | null = null;
   private lastVoiceAt = 0;
   private transcript = '';
   private done = false;
@@ -34,7 +74,7 @@ export class SpeechInput {
   private levelCallback: ((level: number) => void) | null = null;
   private finishCallback: ((result: Result) => void) | null = null;
 
-  async start(options: { mode: SpeechMode; forceMock: boolean; turn: number; language: string; onText: (text: string, source: 'browser' | 'mock') => void; onLevel: (level: number) => void; onFinish: (result: Result) => void; onError: (error: string) => void }): Promise<'browser' | 'mock' | 'failed'> {
+  async start(options: { mode: SpeechMode; forceMock: boolean; turn: number; language: string; onText: (text: string, source: 'browser' | 'mock') => void; onLevel: (level: number) => void; onFinish: (result: Result) => void; onError: (error: string, install?: SpeechPackInstaller) => void }): Promise<'browser' | 'mock' | 'failed'> {
     this.stop(false);
     const generation = this.generation;
     this.done = false;
@@ -43,11 +83,20 @@ export class SpeechInput {
     this.levelCallback = options.onLevel;
     if (options.mode === 'denied') { options.onError('Microphone permission denied in demo mode. Use text input or quick messages.'); return 'failed'; }
     const ctor = (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
-    if (!options.forceMock && ctor) {
+    if (!options.forceMock) {
+      if (!ctor) {
+        options.onError('Speech recognition is unavailable in this browser. Switch to text input or try a browser that supports speech recognition.');
+        return 'failed';
+      }
+      let errorMessage = 'Microphone is unavailable or permission was denied. Check browser microphone permissions or switch to text input.';
       try {
+        const local = ctor.available && 'processLocally' in ctor.prototype
+          ? await findLocalSpeech(ctor, options.language) : undefined;
+        if (generation !== this.generation) return 'failed';
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
         if (generation !== this.generation) { stream.getTracks().forEach(track => track.stop()); return 'failed'; }
         this.stream = stream;
+        errorMessage = 'The browser could not start speech recognition. Try again or switch to text input.';
         this.source = 'browser';
         this.context = new AudioContext();
         await this.context.resume();
@@ -59,17 +108,27 @@ export class SpeechInput {
         this.lastVoiceAt = Date.now();
         const animate = () => { analyser.getByteTimeDomainData(samples); const rms = Math.sqrt(samples.reduce((sum, value) => sum + ((value - 128) / 128) ** 2, 0) / samples.length); const level = Math.min(1, rms * 8); options.onLevel(level); if (rms > .015) this.lastVoiceAt = Date.now(); this.frame = requestAnimationFrame(animate); };
         animate();
-        this.silenceTimer = window.setInterval(() => { if (Date.now() - this.lastVoiceAt >= VOICE_SILENCE_MS) this.finish('browser'); }, 50);
+        this.silenceTimer = window.setInterval(() => { if (Date.now() - this.lastVoiceAt >= VOICE_SILENCE_MS) this.endRecording(); }, 50);
         this.recognizer = new ctor();
-        this.recognizer.lang = options.language;
+        this.recognizer.lang = local?.lang ?? options.language;
+        if (local?.lang) this.recognizer.processLocally = true;
         this.recognizer.continuous = true;
         this.recognizer.interimResults = true;
         this.recognizer.onresult = event => { const text = Array.from(event.results).map(result => result[0]?.transcript ?? '').join(' ').trim(); this.transcript = text; options.onText(text, 'browser'); };
-        this.recognizer.onerror = event => { options.onError(`Speech recognition: ${event.error}. Use text input or the mock demo.`); this.stop(false); };
+        this.recognizer.onerror = event => {
+          const install = event.error === 'network' ? local?.install : undefined;
+          this.stop(false);
+          options.onError(recognitionError(event.error, !!install), install);
+        };
         this.recognizer.onend = () => this.finish('browser');
         this.recognizer.start();
-        return 'browser';
-      } catch { if (generation !== this.generation) return 'failed'; this.stop(false); options.onError('Microphone is unavailable or permission was denied. Use text input or mock speech.'); return 'failed'; }
+        return generation === this.generation ? 'browser' : 'failed';
+      } catch {
+        if (generation !== this.generation) return 'failed';
+        this.stop(false);
+        options.onError(errorMessage);
+        return 'failed';
+      }
     }
     const phrase = options.mode === 'incorrect' ? 'How long have you been experiencing the stomach pain?' : options.mode === 'unsupported' ? '' : scenarioDoctorReplies[options.turn % scenarioDoctorReplies.length];
     this.source = 'mock';
@@ -84,8 +143,16 @@ export class SpeechInput {
     return 'mock';
   }
 
+  endRecording() {
+    if (!this.recognizer) { this.finish(this.source); return; }
+    if (this.finalResultTimer !== null) return;
+    // Let the browser deliver its final transcript before tearing down capture.
+    this.finalResultTimer = window.setTimeout(() => this.finish('browser'), 1000);
+    try { this.recognizer.stop(); } catch { this.finish('browser'); }
+  }
+
   finish(source: 'browser' | 'mock') { if (this.done) return; this.done = true; const text = this.transcript.trim(); this.stop(false); this.finishCallback?.({ transcript: text, source }); }
-  stop(finish = true) { this.generation++; if (this.timer !== null) window.clearTimeout(this.timer); this.timer = null; if (this.silenceTimer !== null) window.clearInterval(this.silenceTimer); this.silenceTimer = null; cancelAnimationFrame(this.frame); if (this.recognizer) { const current = this.recognizer; this.recognizer = null; current.onend = null; current.onresult = null; current.onerror = null; current.abort(); } this.stream?.getTracks().forEach(track => track.stop()); this.stream = null; void this.context?.close(); this.context = null; this.levelCallback?.(0); if (finish && !this.done) this.finish(this.source); }
+  stop(finish = true) { this.generation++; if (this.timer !== null) window.clearTimeout(this.timer); this.timer = null; if (this.silenceTimer !== null) window.clearInterval(this.silenceTimer); this.silenceTimer = null; if (this.finalResultTimer !== null) window.clearTimeout(this.finalResultTimer); this.finalResultTimer = null; cancelAnimationFrame(this.frame); if (this.recognizer) { const current = this.recognizer; this.recognizer = null; current.onend = null; current.onresult = null; current.onerror = null; current.abort(); } this.stream?.getTracks().forEach(track => track.stop()); this.stream = null; void this.context?.close(); this.context = null; this.levelCallback?.(0); if (finish && !this.done) this.finish(this.source); }
 }
 
 /** Prefer the device's Singapore English Siri voice when it is exposed to the browser. */

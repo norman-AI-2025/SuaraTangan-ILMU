@@ -6,6 +6,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const bimPort = process.env.BIM_PORT || '18765';
 // Explicit allowlist: these values are inherited only by the local backend.
 // Never expose an API key with a VITE_ prefix.
 const envFile = path.join(root, '.env.local');
@@ -31,7 +32,7 @@ process.on('SIGTERM', () => shutdown());
 
 async function ready() {
   try {
-    const response = await fetch('http://127.0.0.1:8765/api/bim/health', { signal: AbortSignal.timeout(1500) });
+    const response = await fetch(`http://127.0.0.1:${bimPort}/api/bim/health`, { signal: AbortSignal.timeout(1500) });
     const data = await response.json();
     return response.ok && data.ready && data.service === 'suara-tangan-bim';
   } catch { return false; }
@@ -47,10 +48,10 @@ try {
     const python = process.env.BIM_PYTHON || path.join(root, 'ml', '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
     if (!existsSync(python)) throw new Error('Python environment missing. Set up ml/.venv using ml/requirements.txt, or set BIM_PYTHON to its interpreter path.');
     console.log('Starting BIM recognition models…');
-    const backend = launch(python, ['ml/web_api.py']);
+    const backend = launch(python, ['ml/web_api.py', '--port', bimPort]);
     const deadline = Date.now() + 60000;
     while (!await ready()) {
-      if (backend.exitCode !== null || backend.signalCode) throw new Error('BIM service exited. Check the Python error above and whether port 8765 is occupied.');
+      if (backend.exitCode !== null || backend.signalCode) throw new Error(`BIM service exited. Check the Python error above and whether port ${bimPort} is occupied.`);
       if (Date.now() >= deadline) throw new Error('BIM service did not become ready within 60 seconds.');
       await new Promise(resolve => setTimeout(resolve, 300));
     }

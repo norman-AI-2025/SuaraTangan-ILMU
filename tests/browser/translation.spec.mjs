@@ -285,6 +285,43 @@ test('speech completion automatically opens confirmation without auto-playing', 
   await expect(page.getByLabel('Message to translate into BIM')).toHaveValue('Hello, what hurts?');
 });
 
+test('a speech network failure can recover with an on-device pack', async ({ page }) => {
+  await page.addInitScript(() => {
+    let installed = false;
+    window.SpeechRecognition = class {
+      static async available({ langs: [lang], processLocally }) {
+        if (!processLocally || lang !== 'en-US') return 'unavailable';
+        return installed ? 'available' : 'downloadable';
+      }
+      static async install({ langs: [lang], processLocally }) {
+        installed = processLocally && lang === 'en-US';
+        return installed;
+      }
+      get processLocally() { return this.local; }
+      set processLocally(value) { this.local = value; }
+      start() {
+        if (this.processLocally && this.lang === 'en-US') {
+          this.onresult?.({ results: [[{ transcript: 'Hello, what hurts?', isFinal: true }]] });
+        } else {
+          this.onerror?.({ error: 'network' });
+        }
+      }
+      abort() {}
+    };
+  });
+  await page.goto('/');
+  if (await page.locator('#railOpen').isVisible()) await page.locator('#railOpen').click();
+  await page.locator('[data-nav="doctorVoice"]').click();
+  await page.getByRole('button', { name: 'Start speaking', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'could not reach its speech recognition service' })).toBeVisible();
+  await page.getByRole('button', { name: 'Download on-device speech pack' }).click();
+  await expect(page.getByText('On-device speech is ready. Tap the mic to speak.')).toBeVisible();
+  await page.getByRole('button', { name: 'Start speaking', exact: true }).click();
+  await expect(page.locator('.voice-draft')).toHaveText('Hello, what hurts?');
+  await page.getByRole('button', { name: 'Stop speaking', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Is this what you mean?' })).toBeVisible();
+});
+
 test('local semantic composition plays a connector sentence after confirmation', async ({ page }) => {
   await workbench(page);
   await page.getByLabel('Message to translate into BIM').fill('I need an x-ray and surgery.');

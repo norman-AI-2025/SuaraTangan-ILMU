@@ -104,18 +104,19 @@ test('Back skips confirmations already consumed instead of duplicating a confirm
 });
 
 test('two seconds of acoustic silence stops tracks and opens confirmation exactly once', async () => {
-  let now = 0, stopped = 0, closed = 0, aborted = 0, rmsSample = 128, frame, recognizer;
+  let now = 0, stopped = 0, closed = 0, aborted = 0, stopRequests = 0, rmsSample = 128, frame, recognizer;
   const intervals = new Map();
   const originalNow = Date.now;
   const saved = new Map(['window', 'navigator', 'AudioContext', 'requestAnimationFrame', 'cancelAnimationFrame'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   class Recognition {
     constructor() { recognizer = this; }
     start() {}
+    stop() { stopRequests++; }
     abort() { aborted++; }
   }
   const stream = { getTracks: () => [{ stop() { stopped++; } }] };
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { mediaDevices: { getUserMedia: async () => stream } } });
-  globalThis.window = { SpeechRecognition: Recognition, setInterval(fn) { const id = intervals.size + 1; intervals.set(id, fn); return id; }, clearInterval(id) { intervals.delete(id); }, clearTimeout(id) { intervals.delete(id); } };
+  globalThis.window = { SpeechRecognition: Recognition, setInterval(fn) { const id = intervals.size + 1; intervals.set(id, fn); return id; }, clearInterval(id) { intervals.delete(id); }, setTimeout() { return 100; }, clearTimeout() {} };
   globalThis.AudioContext = class {
     resume() { return Promise.resolve(); }
     close() { closed++; return Promise.resolve(); }
@@ -132,13 +133,17 @@ test('two seconds of acoustic silence stops tracks and opens confirmation exactl
     const options = { mode: 'success', forceMock: false, turn: 0, language: 'en-SG', onText: text => dispatch({ type: 'DRAFT', text }), onLevel() {}, onError: message => assert.fail(message), onFinish(result) { finishes++; dispatch({ type: 'DRAFT', text: result.transcript }); dispatch({ type: 'DOCTOR_REVIEW', method: 'voice' }); } };
     assert.equal(await speech.start(options), 'browser');
     dispatch({ type: 'LISTENING' });
-    recognizer.onresult({ results: [[{ transcript: 'Please rest.' }]] });
+    recognizer.onresult({ results: [[{ transcript: 'Please' }]] });
     now = 1000; rmsSample = 140; frame(); // Sound resets the deadline.
     rmsSample = 128; now = 2999; frame();
     for (const tick of intervals.values()) tick();
     assert.equal(finishes, 0);
     now = 3000;
     for (const tick of [...intervals.values()]) tick();
+    assert.equal(stopRequests, 1);
+    assert.equal(finishes, 0);
+    recognizer.onresult({ results: [[{ transcript: 'Please rest.' }]] });
+    recognizer.onend();
     assert.equal(VOICE_SILENCE_MS, 2000);
     assert.equal(state.stage, 'doctorConfirm');
     assert.equal(state.draft, 'Please rest.');
@@ -151,6 +156,7 @@ test('two seconds of acoustic silence stops tracks and opens confirmation exactl
     state = { ...initialState, stage: 'doctorVoice' };
     await speech.start(options); dispatch({ type: 'LISTENING' });
     now = 6000; for (const tick of [...intervals.values()]) tick();
+    recognizer.onend();
     assert.equal(state.stage, 'doctorConfirm'); assert.equal(state.draft, '');
 
     // A cancelled permission request must not restart recording later.

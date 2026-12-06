@@ -1,10 +1,10 @@
-import { mountGuidedOpening, mountLivePage } from '../src/designBridge';
+import { mountExampleScenario, mountGuidedOpening, mountLivePage } from '../src/designBridge';
 import { speakText, stopSpeech } from '../src/services/speech';
 
 const $ = selector => document.querySelector(selector);
 const screen = $('#screen');
 const app = $('.app');
-const TITLES = { welcome: 'Welcome', guidedOpening: 'Guided conversation', direction: 'Who is communicating?', patientCapture: 'BIM to text', doctorPatient: 'Patient’s message', doctorVoice: 'Doctor voice input', doctorText: 'Text to BIM', quick: 'Supported messages & avatar library', history: 'Conversation history', ending: 'End conversation' };
+const TITLES = { welcome: 'Welcome', exampleScenario: 'Example scenario', guidedOpening: 'Guided conversation', direction: 'Who is communicating?', patientCapture: 'BIM to text', doctorPatient: 'Patient’s message', doctorVoice: 'Doctor voice input', doctorText: 'Text to BIM', quick: 'Supported messages & avatar library', history: 'Conversation history', ending: 'End conversation' };
 const safeStorage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* Browser storage is optional. */ } },
@@ -29,7 +29,7 @@ function go(stage) {
   unmountLivePage?.();
   unmountLivePage = null;
   stopSpeech();
-  if (stage !== 'welcome') state.active = true;
+  if (stage !== 'welcome' && stage !== 'exampleScenario') state.active = true;
   state.stage = stage;
   app.classList.remove('rail-open');
   render();
@@ -120,8 +120,31 @@ function render() {
   let node;
   switch (state.stage) {
     case 'welcome':
-      node = template('<div class="welcome-hero"><div class="hero-globe">' + icon('hand', 84) + '</div><h1>A clearer way to communicate.</h1><p class="lede">Doctor-guided conversation with Deaf patients, using Bahasa Isyarat Malaysia.</p><div class="welcome-actions"><button class="btn btn-primary btn-lg" data-go="guidedOpening">Start a guided conversation ' + icon('arrowRight') + '</button><button class="btn btn-secondary btn-lg" data-go="patientCapture">' + icon('camera', 20) + ' Translate BIM to text</button><button class="btn btn-secondary" data-go="doctorVoice">Speak or type to BIM</button></div></div>');
+      node = template(`<div class="welcome-hero">
+        <div class="hero-globe">${icon('hand', 84)}</div>
+        <h1>A clearer way to communicate.</h1>
+        <p class="lede">Doctor-guided conversation with Deaf patients, using Bahasa Isyarat Malaysia.</p>
+        <div class="welcome-actions">
+          <button class="btn btn-primary btn-lg" data-go="guidedOpening">Start a guided conversation ${icon('arrowRight')}</button>
+          <button class="scenario-card" type="button" data-go="exampleScenario" aria-labelledby="scenario-title" aria-describedby="scenario-description">
+            <span class="scenario-card-icon" aria-hidden="true">${icon('film', 22)}</span>
+            <span class="scenario-card-copy">
+              <strong id="scenario-title">Try an example scenario</strong>
+              <span id="scenario-description">Practise signing to the camera and responding by voice in a sample doctor–patient conversation.</span>
+              <span class="scenario-card-action" aria-hidden="true">Open example ${icon('arrowRight', 16)}</span>
+            </span>
+          </button>
+          <button class="btn btn-secondary btn-lg" data-go="patientCapture">${icon('camera', 20)} Translate BIM to text</button>
+          <button class="btn btn-secondary" data-go="doctorVoice">Speak or type to BIM</button>
+        </div>
+      </div>`);
       break;
+    case 'exampleScenario':
+      node = template('');
+      screen.replaceChildren(node);
+      screen.scrollTop = 0;
+      unmountLivePage = mountExampleScenario(node, () => go('welcome'));
+      return;
     case 'guidedOpening':
       node = template('');
       screen.replaceChildren(node);
@@ -173,6 +196,11 @@ $('#railToggle').addEventListener('click', () => {
   setSidebarMinimized(minimized);
   safeStorage.set('st-sidebar-minimized', String(minimized));
 });
+const scenarioLink = document.createElement('button');
+scenarioLink.type = 'button';
+scenarioLink.dataset.nav = 'exampleScenario';
+scenarioLink.innerHTML = icon('film') + ' Example scenario';
+document.querySelector('.rail-nav').appendChild(scenarioLink);
 document.querySelectorAll('[data-nav]').forEach(button => {
   const label = button.textContent.trim();
   button.setAttribute('aria-label', label);

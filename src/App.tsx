@@ -8,9 +8,10 @@ import { WelcomeAnimation } from './components/WelcomeAnimation';
 import { PhraseGroupEditor } from "./components/PhraseGroupEditor";
 import { BimTranslator } from './components/BimTranslator';
 import { TextToBim } from './components/TextToBim';
+import { SpeechPackSetup } from './components/SpeechPackSetup';
 import { TranslationConfirmation } from './components/TranslationConfirmation';
 import { openSignCamera, stopMediaStream } from './services/camera';
-import { SpeechInput, requestMicrophoneAccess, speakText, stopSpeech } from './services/speech';
+import { SpeechInput, requestMicrophoneAccess, speakText, stopSpeech, type SpeechPackInstaller } from './services/speech';
 import { conversationReducer, initialState, type Stage } from './state/conversation';
 
 const stageName: Record<Stage, string> = { idle: 'Welcome', introduction: 'Introduction', direction: 'Choose direction', question: 'Medical question', patientCapture: 'BIM to text', patientProcessing: 'AI processing', patientConfirm: 'Patient confirmation', doctorPatient: 'Patient translation', doctorVoice: 'Doctor voice input', doctorListening: 'Listening', doctorText: 'Doctor text input', doctorConfirm: 'Doctor confirmation', bimPlayback: 'BIM playback', quick: 'Quick messages', history: 'Conversation history', ending: 'Conversation review' };
@@ -21,6 +22,7 @@ function App() {
   const [demoOpen, setDemoOpen] = useState(false);
   const [speechMode, setSpeechMode] = useState<SpeechMode>('success');
   const [forceMockSpeech, setForceMockSpeech] = useState(false);
+  const [installSpeechPack, setInstallSpeechPack] = useState<SpeechPackInstaller>();
   const [cameraDenied, setCameraDenied] = useState(false);
   const [missingBim, setMissingBim] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -85,8 +87,9 @@ function App() {
   const patientConfirm = () => { dispatch({ type: 'PATIENT_CONFIRM' }); stopCamera(); };
   const voiceStart = async (useMockOverride = false) => {
     if (state.stage !== 'doctorVoice') return;
+    setInstallSpeechPack(undefined);
     dispatch({ type: 'DRAFT', text: '' });
-    const source = await speech.current.start({ mode: speechMode, forceMock: forceMockSpeech || useMockOverride, turn: state.doctorTurn, language: sourceLanguage, onText: text => dispatch({ type: 'DRAFT', text }), onLevel: level => { voiceLevel.current = level; }, onFinish: result => { dispatch({ type: 'DRAFT', text: result.transcript }); dispatch({ type: 'DOCTOR_REVIEW', method: 'voice' }); if (!result.transcript) dispatch({ type: 'ERROR', message: 'No speech was recognised. Redo voice or type your message before confirming.' }); }, onError: error => { dispatch({ type: 'VOICE_READY' }); dispatch({ type: 'ERROR', message: error }); } });
+    const source = await speech.current.start({ mode: speechMode, forceMock: forceMockSpeech || useMockOverride, turn: state.doctorTurn, language: sourceLanguage, onText: text => dispatch({ type: 'DRAFT', text }), onLevel: level => { voiceLevel.current = level; }, onFinish: result => { dispatch({ type: 'DRAFT', text: result.transcript }); dispatch({ type: 'DOCTOR_REVIEW', method: 'voice' }); if (!result.transcript) dispatch({ type: 'ERROR', message: 'No speech was recognised. Redo voice or type your message before confirming.' }); }, onError: (error, install) => { setInstallSpeechPack(() => install); dispatch({ type: 'VOICE_READY' }); dispatch({ type: 'ERROR', message: error }); } });
     if (source !== 'failed') { setVoiceSource(source); dispatch({ type: 'LISTENING' }); }
   };
   const stopListening = () => speech.current.finish(voiceSource);
@@ -145,6 +148,7 @@ function App() {
         {(state.stage === 'history' || state.stage === 'ending') && <div className="conversation-screen history-screen"><h2>{state.stage === 'ending' ? 'Review before closing' : 'Conversation history'}</h2><div className="history-list">{state.messages.length ? state.messages.map(item => <div key={item.id} className={`history-message history-${item.sender}`}><div className="history-meta"><strong>{item.sender === 'doctor' ? 'Doctor' : 'Patient'}</strong></div><p>{item.text}</p><div className="history-footer"><button onClick={() => replayMessage(item)}>{item.sender === 'patient' ? <Volume2 size={15}/> : <Play size={15}/>} Replay</button></div></div>) : <div className="empty-history"><History size={37}/><p>No confirmed messages yet.</p></div>}</div>{state.stage === 'ending' ? <div className="split-actions"><button className="secondary-wide" onClick={() => dispatch({ type: 'END_CANCEL' })}>Continue conversation</button><button className="big-dark-button" onClick={closeConversation}>Close and clear <X size={17}/></button></div> : <button className="secondary-wide" onClick={() => dispatch({ type: 'HISTORY_CLOSE' })}><ArrowLeft size={17}/> Return to conversation</button>}</div>}
 
         {state.error && state.stage !== 'idle' && <div className="inline-error" role="alert"><ShieldCheck size={16}/>{state.error}</div>}
+        {state.error && state.stage === 'doctorVoice' && installSpeechPack && <SpeechPackSetup install={installSpeechPack}/>}
       </section>
 
       <aside className="right-column"><div className="preview-card"><div className="card-topline"><IconButton icon={MoreHorizontal} label="View history" onClick={() => dispatch({ type: 'HISTORY_OPEN' })} disabled={state.stage === 'idle'}/></div><div className="language-pill"><div className="flag">🇲🇾</div><div><strong>English / Bahasa Melayu → BIM</strong></div><ChevronDown size={15}/></div><div className="context-copy"><h3>{stageName[state.stage]}</h3><div className="context-facts"><div><span>Speaker</span><strong>{['patientCapture', 'patientProcessing', 'patientConfirm'].includes(state.stage) ? 'Patient' : 'Doctor'}</strong></div><div><span>Latest patient</span><strong>{latestPatient?.text ?? 'None confirmed'}</strong></div><div><span>Latest doctor</span><strong>{latestDoctor?.text ?? 'None confirmed'}</strong></div>{state.stage === 'patientConfirm' && <div><span>Pending candidate</span><strong>Model · {((state.candidate?.confidence ?? 0) * 100).toFixed(1)}%</strong></div>}</div></div><div className="signal-pattern" aria-hidden="true"/></div>

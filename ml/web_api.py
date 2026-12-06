@@ -264,7 +264,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--port',type=int,default=8765)
+    parser.add_argument('--port',type=int,default=18765)
     args=parser.parse_args()
     bridge=Bridge()
     server=LocalServer(('127.0.0.1',args.port),Handler)
