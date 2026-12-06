@@ -71,16 +71,16 @@ footer .inner{max-width:860px;margin:auto;display:flex;justify-content:space-bet
 
 <main>
   <h1>One command<br>to get started.</h1>
-  <p class="sub">Install the prerequisites, paste the command for your operating system into Terminal or PowerShell, and the demo starts on your machine.</p>
+  <p class="sub">Copy one command into Terminal or PowerShell. It installs missing tools, downloads the app, and starts the local demo.</p>
 
-  <div class="prereq"><strong>Prerequisites:</strong> Git, Node.js 20+, and Python 3.12. The first run downloads large ML packages and can take several minutes.</div>
+  <div class="prereq"><strong>Before you start:</strong> macOS needs administrator access for Homebrew; Windows needs WinGet. Read and approve any OS or package license prompts. The first run downloads large ML packages and can take several minutes.</div>
 
   <div class="grid">
     <section class="card">
       <h2>macOS</h2>
       <p class="sub">Open Terminal and keep it open while using the app.</p>
       <div class="command">
-        <code id="mac">if [ -f scripts/setup-macos.sh ]; then bash scripts/setup-macos.sh; else if [ ! -d SuaraTangan-ILMU ]; then git clone https://github.com/norman-AI-2025/SuaraTangan-ILMU.git; fi; if [ -f SuaraTangan-ILMU/scripts/setup-macos.sh ]; then cd SuaraTangan-ILMU &amp;&amp; bash scripts/setup-macos.sh; else echo 'Clone failed or folder is incomplete'; fi; fi</code>
+        <code id="mac">bash -c "$(curl -fsSL https://raw.githubusercontent.com/norman-AI-2025/SuaraTangan-ILMU/main/scripts/bootstrap-macos.sh)"</code>
         <button data-copy="mac" type="button">Copy</button>
       </div>
       <p class="hint">Verified Python environment: macOS Apple Silicon.</p>
@@ -90,7 +90,7 @@ footer .inner{max-width:860px;margin:auto;display:flex;justify-content:space-bet
       <h2>Windows</h2>
       <p class="sub">Open PowerShell and keep it open while using the app.</p>
       <div class="command">
-        <code id="win">git clone https://github.com/norman-AI-2025/SuaraTangan-ILMU.git; if ($LASTEXITCODE -eq 0) { cd SuaraTangan-ILMU; .\scripts\setup-windows.ps1 }</code>
+        <code id="win">irm https://raw.githubusercontent.com/norman-AI-2025/SuaraTangan-ILMU/main/scripts/bootstrap-windows.ps1 | iex</code>
         <button data-copy="win" type="button">Copy</button>
       </div>
       <p class="hint">Windows ML compatibility has not yet been verified on a judge's PC.</p>

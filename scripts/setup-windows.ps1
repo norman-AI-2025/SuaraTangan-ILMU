@@ -8,7 +8,16 @@ if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 is required.' }
 if (-not (Test-Path 'ml/.venv/Scripts/python.exe')) { & py -3.12 -m venv ml/.venv; if ($LASTEXITCODE -ne 0) { throw 'Could not create Python environment.' } }
 & ml/.venv/Scripts/python.exe -m pip install -r ml/requirements.txt
 if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
-& npm ci
+& npm.cmd ci
 if ($LASTEXITCODE -ne 0) { throw 'Node dependency installation failed.' }
-Write-Host 'When ready, open http://127.0.0.1:5173/frontend-design-ILMU/'
-& npm run dev
+Write-Host 'Starting the app; your browser will open when the local server is ready.'
+Start-Job -ScriptBlock {
+  for ($attempt = 0; $attempt -lt 120; $attempt++) {
+    try {
+      Invoke-WebRequest -Uri 'http://127.0.0.1:5173/frontend-design-ILMU/' -UseBasicParsing -TimeoutSec 2 | Out-Null
+      Start-Process 'http://127.0.0.1:5173/frontend-design-ILMU/'
+      break
+    } catch { Start-Sleep -Seconds 1 }
+  }
+} | Out-Null
+& npm.cmd run dev
