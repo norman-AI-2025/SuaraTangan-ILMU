@@ -10,5 +10,5 @@ if (-not (Test-Path 'ml/.venv/Scripts/python.exe')) { & py -3.12 -m venv ml/.ven
 if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
 & npm ci
 if ($LASTEXITCODE -ne 0) { throw 'Node dependency installation failed.' }
-Write-Host 'When ready, open http://127.0.0.1:5173/'
+Write-Host 'When ready, open http://127.0.0.1:5173/frontend-design-ILMU/'
 & npm run dev

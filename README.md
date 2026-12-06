@@ -26,7 +26,7 @@ ml/.venv/bin/python -m pip install -r ml/requirements.txt
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173/>. The launcher starts Vite and the local Python recognition API. The recogniser uses model files in `ml/deployment/` and MediaPipe assets in `ml/landmarker_assets/`. To use a different Python environment, set `BIM_PYTHON` to the full path of its interpreter. See the [recognition guide](ml/README.md).
+Open <http://127.0.0.1:5173/frontend-design-ILMU/>. The launcher starts Vite and the local Python recognition API. The recogniser uses model files in `ml/deployment/` and MediaPipe assets in `ml/landmarker_assets/`. To use a different Python environment, set `BIM_PYTHON` to the full path of its interpreter. See the [recognition guide](ml/README.md).
 
 ### Optional ILMU setup
 

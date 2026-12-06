@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     assetsInlineLimit: 0,
-    rollupOptions: { input: { main: 'index.html', design: 'frontend-design-ILMU/index.html', landing: 'landing.html' } },
+    rollupOptions: { input: { main: 'index.html', design: 'frontend-design-ILMU/index.html' } },
   },
   server: { host: '127.0.0.1', port: 5173, strictPort: true, proxy },
   preview: { host: '127.0.0.1', port: 5173, strictPort: true, proxy },

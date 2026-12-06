@@ -7,5 +7,5 @@ if ! command -v python3.12 >/dev/null 2>&1; then echo 'Install Python 3.12 from 
 if [ ! -x ml/.venv/bin/python ]; then python3.12 -m venv ml/.venv; fi
 ml/.venv/bin/python -m pip install -r ml/requirements.txt
 npm ci
-echo 'When ready, open http://127.0.0.1:5173/'
+echo 'When ready, open http://127.0.0.1:5173/frontend-design-ILMU/'
 exec npm run dev

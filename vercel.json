@@ -1,10 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/",
-      "destination": "/landing.html"
-    },
-    {
       "source": "/api/bim/:path*",
       "destination": "https://suaratangan-ilmu.onrender.com/api/bim/:path*"
     }

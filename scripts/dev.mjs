@@ -57,7 +57,7 @@ try {
     }
     backend.once('exit', code => { if (!closing) { console.error('BIM service stopped.'); shutdown(code || 1); } });
   } else console.log('Using the running BIM recognition service.');
-  console.log('BIM recognition ready. Open http://127.0.0.1:5173 and select Translate BIM to text.');
+  console.log('BIM recognition ready. Open http://127.0.0.1:5173/frontend-design-ILMU/ and select Translate BIM to text.');
   const preview = process.argv.includes('--preview');
   const frontend = launch(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), ...(preview ? ['preview'] : []), '--host', '127.0.0.1']);
   frontend.once('exit', code => shutdown(code || 0));
