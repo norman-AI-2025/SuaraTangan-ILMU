@@ -13,6 +13,8 @@ SuaraTangan is a two-way **Bahasa Isyarat Malaysia (BIM)** communication prototy
 
 ## Run locally
 
+For judges, the Vercel root page links to a local setup flow. With Git, Node.js 20+, and Python 3.12 installed, use `bash scripts/setup-macos.sh` on macOS or `powershell -ExecutionPolicy Bypass -File scripts/setup-windows.ps1` on Windows from a cloned repository. These scripts install dependencies and run the local frontend and recognition API. The Windows ML stack is not yet verified; use the manual steps below if a package has no compatible wheel.
+
 Use a current Node.js release, Python 3.12, and a browser with camera access. The pinned Python environment was verified on macOS ARM64. A microphone is optional because doctor messages can be typed.
 
 From the repository root:
