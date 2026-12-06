@@ -127,9 +127,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def handle_request(self):
-        # Requests are same-origin through Vite; no permissive cross-origin access.
+        # Requests arrive through the local Vite or deployed Vercel proxy.
         origin=self.headers.get('Origin')
-        if origin and origin not in ('http://127.0.0.1:5173','http://localhost:5173'):
+        if origin and origin not in ('http://127.0.0.1:5173','http://localhost:5173',
+                                     'https://suara-tangan-ilmu.vercel.app'):
             self.reply({'error':'Origin not allowed'},403); return
         size=int(self.headers.get('Content-Length','0'))
         if size<0 or size>12*1024**2: self.reply({'error':'Frame/request too large'},413); return
