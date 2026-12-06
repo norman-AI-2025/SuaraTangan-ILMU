@@ -1,78 +1,119 @@
-# SuaraTangan web prototype
+# SuaraTangan
 
-SuaraTangan is a doctor-operated, desktop-first conversation prototype for communication with Deaf patients. It uses the ILMU frontend design, shared React/TypeScript translation components and a local Python recognition service. The browser shows one interaction screen at a time, with clinic navigation in a drawer and BIM playback on its own screen. The approved monochrome styling remains.
+SuaraTangan is a two-way **Bahasa Isyarat Malaysia (BIM)** communication prototype for consultations between Deaf patients and healthcare staff. A patient signs to a camera and reviews a bilingual text candidate. A doctor types or speaks a reply, reviews the proposed BIM signs, and confirms before an avatar plays them.
+
+## What the project supports
+
+| Feature | How it works |
+| --- | --- |
+| **BIM to text** | A local Python service recognises recorded signs and proposes text in English and Bahasa Melayu. The patient can review the result, resolve unclear word groups, or record again. |
+| **Text or voice to BIM** | The doctor types a message or uses browser speech recognition. The translation engine checks the message against supported vocabulary and available avatar clips. |
+| **Avatar library** | Browse and preview 113 individual clips, including the original 40 word clips and 44 Connector2 clips. |
+| **Conversation history** | Review confirmed messages during the session. Select **End conversation → Close and clear** to clear the history and draft. |
 
 ## Run locally
 
-The ILMU design is the main frontend at <http://127.0.0.1:5173/>.
-The existing <http://127.0.0.1:5173/frontend-design-ILMU/index.html> URL serves the same application.
-Both use real local recognition, browser speech input and avatar video playback.
+Use a current Node.js release, Python 3.12, and a browser with camera access. The pinned Python environment was verified on macOS ARM64. A microphone is optional because doctor messages can be typed.
+
+From the repository root:
 
 ```sh
-npm install
+npm ci
+python3.12 -m venv ml/.venv
+ml/.venv/bin/python -m pip install -r ml/requirements.txt
 npm run dev
 ```
 
-`npm run dev` starts the Python recognition service and Vite together. Python
-dependencies and models must already be provisioned as described in [ml/README.md](ml/README.md).
-The 113 avatar videos, including 44 Connector2 clips, are packaged as external assets in production builds.
+Open <http://127.0.0.1:5173/>. The launcher starts Vite and the local Python recognition API. The recogniser uses model files in `ml/deployment/` and MediaPipe assets in `ml/landmarker_assets/`. To use a different Python environment, set `BIM_PYTHON` to the full path of its interpreter. See the [recognition guide](ml/README.md).
 
-### Automatic ILMU language assistance
+### Optional ILMU setup
 
-Copy [.env.example](.env.example) to `.env.local`, fill in `ILMU_API_KEY`, and
-restart `npm run dev`. The default model is `ilmu-mini-v3.3`; `ILMU_MODEL` can
-override it. Never put the key in browser code or use a `VITE_` prefix.
-The backend reads only these two variables; local env files are ignored by Git.
+Copy `.env.example` to `.env.local`, set `ILMU_API_KEY`, and restart the application. `ILMU_MODEL` defaults to `ilmu-mini-v3.3`. Keep the API key server-side and omit the `VITE_` prefix.
 
-ILMU assistance is used only for Text-to-BIM. BIM-to-text uses the original local
-Python recognition and sentence composition API, including phrase-group clarification,
-without ILMU requests or an API key. Text-to-BIM
-supports input-specific compositions using the full 113-clip dictionary, including
-AND/DAN, BECAUSE/KERANA, FOR/UNTUK, need, want, can, quantities and supported
-present-tense clauses. ILMU proposes a sequence and equivalent wording; local
-composition rules independently check the source, sign order and paraphrase before
-confirmation can enable preview. Exact formulas and legacy catalogue matching
-remain available. Provider JSON alone never authorizes playback.
-ILMU cannot unlock unsupported vocabulary, quantities, facial cues or missing clips.
-Timeout, malformed output and provider errors preserve the local fallback.
+BIM-to-text runs locally without an ILMU key. Text-to-BIM tries local translation first and can ask ILMU to interpret wording the local rules cannot resolve. The engine checks proposed meanings and signs before offering playback. ILMU receives submitted doctor text and translation context. Camera frames stay within the configured recognition service.
 
-Requests use the [ILMU chat API](https://docs.ilmu.ai/docs/api/chat-completions)
-with JSON output, an eight-second selection timeout (12 seconds for composition), bounded concurrency and
-`X-ILMU-No-Capture: true`. Only explicitly submitted Text-to-BIM text and its sign draft are
-sent, never camera frames. Calls run outside the recognition lock.
+## Try a conversation
 
-### Avatar previews and coverage
+1. Select **Translate BIM to text** and allow camera access. Record a sign, then check the recognised word and generated text before confirming. For a sequence, pause for about one second between signs and two seconds to finish.
+2. Select **Speak or type to BIM** to enter the doctor’s reply. Typed input is available if browser speech recognition or microphone access is unavailable.
+3. Review the proposed interpretation and signs. Confirm to start the avatar sequence. Requests with unsupported meaning or missing clips may need to be rephrased.
+4. Open **History** to see confirmed messages. Open **Quick messages** to browse individual avatar clips.
 
-[The manifest](engine/text-to-bim/avatar-manifest.json) lists every supplied clip
-and its mapped gloss. All 113 clips can be searched and previewed
-individually. A sentence can be previewed only when its draft has complete
-clip coverage, no missing concepts, and the doctor confirms the interpretation on
-a dedicated confirmation page. Confirming opens a separate video playback page.
-This is an explicitly unvalidated prototype preview, not approved medical playback;
-the engine's `readyForPlayback` remains false. Similar names such as `SAKIT` and
-`KESAKITAN` are not automatically treated as interchangeable.
+### Example scenario for judges
 
-Verification: `npm test`, `npm run build`, and (with the dev server running and
-Google Chrome installed) `npm run test:e2e`. Set `PLAYWRIGHT_CHANNEL` to use another
-installed Chromium channel. Browser tests use fake camera devices and mocked ILMU
-responses; they do not establish recognition accuracy or live provider availability.
-Python boundary checks: run `python -m unittest test_ilmu_language test_sentence_engine test_web_api`
-from the `ml` directory using its configured environment.
+The guided website flow is currently in local development. On a build that includes it, open **Example scenario** from the home screen or sidebar. You can also use the same conversation with the regular camera and doctor input screens.
 
-Open `http://127.0.0.1:5173/`. Run `npm run build` to type-check and build. Local recognition requires the Python service started by the dev command. Local formulas and avatar preview require no cloud account or database. ILMU and browser speech recognition require network access.
+| Turn | Patient signs | Doctor types or says |
+| --- | --- | --- |
+| 1 | **DEMAM** (fever) | “Where do you hurt?” |
+| 2 | **SAKIT-KEPALA** (headache) | “Are you tired?” |
+| 3 | **PENAT** (tired) | “Please sit down and wait.” |
 
-## Try the conversation
+In the guide, watch each real-person tutorial, select **Try this sign on camera**, then review the recognised sign and generated text. After each patient turn, type or speak the doctor’s prompt and confirm the proposed avatar sequence. Select **Try your own message** after the third turn or **Exit scenario** at any time.
 
-1. Start a guided conversation and choose Patient signs or Doctor speaks, or open either translation direction from the navigation.
-2. BIM-to-text requests camera access and connects to the local recognition model. Record signs, resolve phrase groups if needed, and confirm the intended translation before sharing it.
-3. Doctor voice input transcribes real browser speech; text input is also available. Review the message, request translation, and confirm the interpretation before avatar playback.
-4. Missing vocabulary, clips or required facial cues block playback. Quick messages opens the actual avatar library; individual clip previews are not complete translated sentences.
-5. History contains confirmed messages only. End conversation and choose Close and clear to erase temporary messages and drafts.
+The tutorials require internet access. The guide was exercised in a browser with controlled recognition responses. Before demonstrating it live, try all three signs with the signer and camera you plan to use.
 
-The frontend has no simulated capture, transcription or playback fallback. Unavailable services and permissions produce explicit errors. Avatar previews remain unvalidated prototypes.
+## How it works
 
-For approved scope, architecture and safety constraints, see [the project context](SuaraTangan_Codex_Context/README.md) and [the current workflow](SuaraTangan_Codex_Context/docs/APPROVED_WEB_FLOW.md).
+### Patient signing
 
-## Standalone Text-to-BIM candidate engine
+The browser records video in memory while the Python API tracks body and hand landmarks for positioning and pause detection. The browser sends 64 video samples per recorded word. The V3 ensemble classifies each segment, and the sentence engine proposes an English and Bahasa Melayu interpretation. Ambiguous or incomplete captures can require clarification, correction, or another recording.
 
-See [the engine documentation](engine/text-to-bim/README.md) for fifteen configurable, provisional sentence formulas, semantic extraction, synonyms, non-manual annotations and explicit unsupported/ambiguous/linguistic-validation outcomes. Run `npm test` for translation and speech-lifecycle tests. The engine now connects to the frontend's prototype avatar preview; it remains separate from the BIM-to-text recognition model.
+The model covers 50 classes, including 40 word signs and 10 fixed sentences.
+
+### Doctor replies
+
+The translation engine combines local rules, vocabulary, and optional ILMU assistance to propose a sign sequence for supported English or Bahasa Melayu input. The avatar player resolves each sign through the [clip manifest](engine/text-to-bim/avatar-manifest.json). Playback requires explicit confirmation.
+
+Speech transcription depends on browser and language support. The local development version also supports on-device speech through language packs where the browser offers them.
+
+### Review and privacy
+
+Avatar sequences and BIM phrasing are provisional and require review by fluent BIM users before clinical use. Check the recognised text and the proposed signs during each exchange.
+
+Camera samples are handled in memory by the browser and the configured recognition service. Confirmed messages are held in memory for the active session. Speech processing follows the selected browser and speech mode.
+
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `frontend-design-ILMU/` | Application shell, navigation, and visual styling |
+| `src/` | React and TypeScript components for capture, review, speech, and avatar playback |
+| `ml/` | Python recognition API, model assets, sentence composition, and webcam tester |
+| `engine/text-to-bim/` | Translation rules, semantic checks, vocabulary, and avatar manifest |
+| `3D_avatar/v2/` | BIM avatar video library |
+| `scripts/` | Local frontend and recognition launcher |
+| `tests/` | JavaScript and browser tests |
+
+## Build and verify
+
+```sh
+npm test
+npm run build
+```
+
+With `npm run dev` active in another terminal and Google Chrome installed:
+
+```sh
+npm run test:e2e
+```
+
+Set `PLAYWRIGHT_CHANNEL` to use another installed Chromium channel. Browser tests use controlled fixtures. Live recognition accuracy and speech performance need separate evaluation.
+
+Run the Python checks from the configured environment:
+
+```sh
+cd ml
+.venv/bin/python -m unittest test_ilmu_language test_sentence_engine test_web_api
+```
+
+## Preview and hosting
+
+Run `npm run build` followed by `npm run preview` to preview the production build with the local API. The build includes the frontend and avatar assets. A hosted deployment also needs a Python service reachable through `/api/bim` and HTTPS for camera and microphone access.
+
+## Further documentation
+
+- [Recognition setup and webcam tester](ml/README.md)
+- [Text-to-BIM engine](engine/text-to-bim/README.md)
+- [Project scope and design decisions](SuaraTangan_Codex_Context/README.md)
+- [Conversation workflow](SuaraTangan_Codex_Context/docs/APPROVED_WEB_FLOW.md)
