@@ -93,6 +93,22 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .stage { display: flex; flex-direction: column; padding: 18px clamp(14px, 4vw, 46px) 40px; max-width: 980px; margin: 0 auto; width: 100%; }
 .topbar { display: flex; align-items: center; gap: 12px; padding: 6px 2px 16px; }
 .topbar-title { font-size: 15px; font-weight: 700; color: var(--ink-soft); letter-spacing: .3px; }
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.back-button[hidden] { display: none; }
+.back-button:hover { background: var(--panel); }
+.back-button svg { transform: rotate(180deg); }
 .chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 12px;
         font-size: 11px; font-weight: 800; letter-spacing: 1.1px; }
 .chip-attention { background: var(--black); color: #fff; }

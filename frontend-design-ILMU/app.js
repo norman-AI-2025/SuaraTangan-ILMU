@@ -10,6 +10,8 @@ const safeStorage = {
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* Browser storage is optional. */ } },
 };
 const state = { stage: 'welcome', messages: [], draft: '', active: false, returnStage: 'direction' };
+const backStack = [];
+const isOverlay = stage => stage === 'history' || stage === 'ending';
 let unmountLivePage = null;
 let generation = 0;
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -20,10 +22,14 @@ function template(markup) {
   node.innerHTML = markup;
   return node;
 }
-function go(stage) {
+function go(stage, remember = true) {
   if (!TITLES[stage]) return;
-  if (stage === 'history' || stage === 'ending') {
-    if (!['history', 'ending'].includes(state.stage)) state.returnStage = state.stage;
+  if (isOverlay(stage)) {
+    if (!isOverlay(state.stage)) state.returnStage = state.stage;
+  } else if (stage === 'welcome') {
+    backStack.length = 0;
+  } else if (remember && !isOverlay(state.stage) && stage !== state.stage) {
+    backStack.push(state.stage);
   }
   generation++;
   unmountLivePage?.();
@@ -96,6 +102,7 @@ function historyRows(node) {
 function render() {
   app.dataset.stage = state.stage;
   $('#stageTitle').textContent = TITLES[state.stage];
+  backButton.hidden = !isOverlay(state.stage) && backStack.length === 0;
   $('#alert').hidden = true;
   updateSession();
   document.querySelectorAll('[data-nav]').forEach(button => {
@@ -218,4 +225,13 @@ $('#endFromRail').addEventListener('click', () => go('ending'));
 document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => go(button.dataset.nav)));
 document.querySelectorAll('.brand-mark').forEach(mark => { mark.innerHTML = logoSVG('mark-a', 22); });
 window.addEventListener('pagehide', () => { generation++; unmountLivePage?.(); stopSpeech(); });
+const backButton = document.createElement('button');
+backButton.type = 'button';
+backButton.className = 'back-button';
+backButton.innerHTML = `${icon('arrowRight', 16)} Back`;
+$('#stageTitle').before(backButton);
+backButton.addEventListener('click', () => {
+  const previous = isOverlay(state.stage) ? state.returnStage : backStack.pop();
+  if (previous) go(previous, false);
+});
 render();
