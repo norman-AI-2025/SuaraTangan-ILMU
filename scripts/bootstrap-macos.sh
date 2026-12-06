@@ -28,16 +28,17 @@ if ! command -v node >/dev/null 2>&1 || ! node -e 'process.exit(Number(process.v
 if ! command -v python3.12 >/dev/null 2>&1; then packages+=(python@3.12); fi
 if ((${#packages[@]})); then brew install "${packages[@]}"; fi
 
-if [[ -f scripts/setup-macos.sh ]]; then
-  bash scripts/setup-macos.sh
-  exit
+if [[ ! -f scripts/setup-macos.sh ]]; then
+  if [[ ! -d SuaraTangan-ILMU ]]; then
+    git clone https://github.com/norman-AI-2025/SuaraTangan-ILMU.git
+  fi
+  if [[ ! -f SuaraTangan-ILMU/scripts/setup-macos.sh ]]; then
+    echo 'SuaraTangan-ILMU exists but is not a complete clone. Open its folder and inspect it before retrying.' >&2
+    exit 1
+  fi
+  cd SuaraTangan-ILMU
 fi
-if [[ ! -d SuaraTangan-ILMU ]]; then
-  git clone https://github.com/norman-AI-2025/SuaraTangan-ILMU.git
+if [[ ! -f ml/requirements-macos-intel.txt ]]; then
+  git pull --ff-only
 fi
-if [[ ! -f SuaraTangan-ILMU/scripts/setup-macos.sh ]]; then
-  echo 'SuaraTangan-ILMU exists but is not a complete clone. Open its folder and inspect it before retrying.' >&2
-  exit 1
-fi
-cd SuaraTangan-ILMU
 bash scripts/setup-macos.sh

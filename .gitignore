@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .venv/
+.venv-intel/
 __pycache__/
 *.py[cod]
 .DS_Store

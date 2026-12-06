@@ -1,0 +1,10 @@
+# Python 3.12 on Intel macOS. Newer TensorFlow and MediaPipe omit Intel wheels.
+tensorflow==2.16.2
+mediapipe==0.10.21
+keras==3.13.2
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+# Newer JAX releases no longer ship Intel Mac wheels.
+jax==0.4.23
+jaxlib==0.4.23
+scipy<1.13
