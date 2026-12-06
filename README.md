@@ -1,4 +1,4 @@
-# SuaraTangan
+# SuaraTangan-ILMU
 
 SuaraTangan is a two-way **Bahasa Isyarat Malaysia (BIM)** communication prototype for consultations between Deaf patients and healthcare staff. A patient signs to a camera and reviews a bilingual text candidate. A doctor types or speaks a reply, reviews the proposed BIM signs, and confirms before an avatar plays them.
 
