@@ -9,7 +9,17 @@ import time
 
 import cv2
 import numpy as np
-from engine import Ensemble
+try:
+    from engine import Ensemble
+except ImportError as error:
+    if "application control policy has blocked this file" not in str(error).lower():
+        raise
+    raise SystemExit(
+        f"BIM recognition cannot start: {error}\n"
+        "Windows Application Control blocked a native recognition dependency. "
+        "Ask the device administrator to review the CodeIntegrity Operational log "
+        "and approve the dependency, or use a laptop where it is permitted."
+    ) from None
 from extractor import Extractor
 from preview_tracking import PreviewTracker
 from sentence_engine import generate_sentence

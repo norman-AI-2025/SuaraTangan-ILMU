@@ -25,4 +25,4 @@ if [ ! -x "$venv/bin/python" ]; then python3.12 -m venv "$venv"; fi
 export BIM_PYTHON="${BIM_PYTHON:-$PWD/$venv/bin/python}"
 npm ci
 echo 'Starting the app; your browser will open when the local server is ready.'
-exec npm run dev -- --open
+exec npm run dev

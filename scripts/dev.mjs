@@ -55,7 +55,7 @@ try {
     const backend = launch(python, ['-u', 'ml/web_api.py', '--port', bimPort]);
     const deadline = Date.now() + startupSeconds * 1000;
     while (!await ready()) {
-      if (backend.exitCode !== null || backend.signalCode) throw new Error(`BIM service exited. Check the Python error above and whether port ${bimPort} is occupied.`);
+      if (backend.exitCode !== null || backend.signalCode) throw new Error('BIM service exited before startup completed. See the Python output above.');
       if (Date.now() >= deadline) throw new Error(`BIM service did not become ready within ${startupSeconds} seconds. Check the model logs above. If the models are still loading, increase BIM_STARTUP_TIMEOUT_SECONDS and retry.`);
       await new Promise(resolve => setTimeout(resolve, 300));
     }

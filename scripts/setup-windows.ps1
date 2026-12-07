@@ -11,5 +11,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Python dependency installation failed.' }
 & npm.cmd ci
 if ($LASTEXITCODE -ne 0) { throw 'Node dependency installation failed.' }
 Write-Host 'Starting the app; your browser will open when the local server is ready.'
-& npm.cmd run dev -- --open
+& npm.cmd run dev
 exit $LASTEXITCODE
