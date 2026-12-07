@@ -28,6 +28,8 @@ npm run dev
 
 Open <http://127.0.0.1:5173/frontend-design-ILMU/>. The launcher starts Vite and the local Python recognition API. The recogniser uses model files in `ml/deployment/` and MediaPipe assets in `ml/landmarker_assets/`. To use a different Python environment, set `BIM_PYTHON` to the full path of its interpreter. See the [recognition guide](ml/README.md).
 
+On Windows PowerShell, use `npm.cmd run dev` for a manual restart; it works without changing the PowerShell execution policy. The launcher allows five minutes for model startup. If the models are still loading at the timeout, set `BIM_STARTUP_TIMEOUT_SECONDS` to a higher value and retry. If Python reports an error, use that error to diagnose the failure rather than increasing the timeout.
+
 ### Optional ILMU setup
 
 The distributed `.env.local` supplies the project owner's ILMU key. The local launcher loads it automatically when the bootstrap commands start the app; users do not need to enter a key. This file must be included in the published repository for fresh clones to receive it. To use your own key instead, edit `.env.local` or set `ILMU_API_KEY` in your environment, then restart the application. `ILMU_MODEL` defaults to `ilmu-mini-v3.3`. Omit the `VITE_` prefix.

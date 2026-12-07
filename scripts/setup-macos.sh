@@ -25,13 +25,4 @@ if [ ! -x "$venv/bin/python" ]; then python3.12 -m venv "$venv"; fi
 export BIM_PYTHON="${BIM_PYTHON:-$PWD/$venv/bin/python}"
 npm ci
 echo 'Starting the app; your browser will open when the local server is ready.'
-(
-  for attempt in {1..120}; do
-    if curl --silent --fail --max-time 2 http://127.0.0.1:5173/frontend-design-ILMU/ >/dev/null; then
-      open http://127.0.0.1:5173/frontend-design-ILMU/
-      exit 0
-    fi
-    sleep 1
-  done
-) &
-exec npm run dev
+exec npm run dev -- --open

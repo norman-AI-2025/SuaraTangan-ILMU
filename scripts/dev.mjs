@@ -47,19 +47,29 @@ try {
   if (!await ready()) {
     const python = process.env.BIM_PYTHON || path.join(root, 'ml', '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
     if (!existsSync(python)) throw new Error('Python environment missing. Set up ml/.venv using ml/requirements.txt, or set BIM_PYTHON to its interpreter path.');
-    console.log('Starting BIM recognition models…');
-    const backend = launch(python, ['ml/web_api.py', '--port', bimPort]);
-    const deadline = Date.now() + 60000;
+    const startupSeconds = Number(process.env.BIM_STARTUP_TIMEOUT_SECONDS ?? 300);
+    if (!Number.isSafeInteger(startupSeconds) || startupSeconds < 1) {
+      throw new Error('BIM_STARTUP_TIMEOUT_SECONDS must be a positive whole number.');
+    }
+    console.log('Starting BIM recognition models. This can take several minutes on the first run.');
+    const backend = launch(python, ['-u', 'ml/web_api.py', '--port', bimPort]);
+    const deadline = Date.now() + startupSeconds * 1000;
     while (!await ready()) {
       if (backend.exitCode !== null || backend.signalCode) throw new Error(`BIM service exited. Check the Python error above and whether port ${bimPort} is occupied.`);
-      if (Date.now() >= deadline) throw new Error('BIM service did not become ready within 60 seconds.');
+      if (Date.now() >= deadline) throw new Error(`BIM service did not become ready within ${startupSeconds} seconds. Check the model logs above. If the models are still loading, increase BIM_STARTUP_TIMEOUT_SECONDS and retry.`);
       await new Promise(resolve => setTimeout(resolve, 300));
     }
     backend.once('exit', code => { if (!closing) { console.error('BIM service stopped.'); shutdown(code || 1); } });
   } else console.log('Using the running BIM recognition service.');
   console.log('BIM recognition ready. Open http://127.0.0.1:5173/frontend-design-ILMU/ and select Translate BIM to text.');
   const preview = process.argv.includes('--preview');
-  const frontend = launch(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), ...(preview ? ['preview'] : []), '--host', '127.0.0.1']);
+  const open = process.argv.includes('--open');
+  const frontend = launch(process.execPath, [
+    path.join(root, 'node_modules/vite/bin/vite.js'),
+    ...(preview ? ['preview'] : []),
+    '--host', '127.0.0.1',
+    ...(open ? ['--open', '/frontend-design-ILMU/'] : []),
+  ]);
   frontend.once('exit', code => shutdown(code || 0));
 } catch (error) {
   console.error(error.message);

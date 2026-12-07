@@ -68,7 +68,7 @@ footer .inner{max-width:860px;margin:auto;display:flex;justify-content:space-bet
   <section class="intro">
     <h1>Set up SuaraTangan</h1>
     <p class="sub">Install the Bahasa Isyarat Malaysia (BIM) demo with one command. The app opens in your browser when it’s ready.</p>
-    <div class="prereq"><strong>Before you start:</strong> macOS may ask for administrator access for Homebrew. Windows needs WinGet. The first run downloads large model dependencies and can take several minutes.</div>
+    <div class="prereq"><strong>Before you start:</strong> The first run downloads large dependencies and can take several minutes. macOS may ask for administrator access for Homebrew. Windows uses WinGet if it needs to install prerequisites.</div>
   </section>
 
   <div class="grid">
@@ -76,7 +76,7 @@ footer .inner{max-width:860px;margin:auto;display:flex;justify-content:space-bet
       <h2>macOS</h2>
       <p class="sub">Open Terminal and keep it open while using the app.</p>
       <div class="command">
-        <code id="mac">bash -c "$(curl -fsSL https://raw.githubusercontent.com/norman-AI-2025/SuaraTangan-ILMU/main/scripts/bootstrap-macos.sh)"</code>
+        <code id="mac">installer="$(curl -fsSL https://raw.githubusercontent.com/norman-AI-2025/SuaraTangan-ILMU/main/scripts/bootstrap-macos.sh)" &amp;&amp; bash -c "$installer"</code>
         <button data-copy="mac" type="button" aria-live="polite">Copy macOS command</button>
       </div>
       <p class="hint">Apple Silicon: use native Terminal. Intel: requires macOS 13 or newer.</p>
@@ -89,7 +89,7 @@ footer .inner{max-width:860px;margin:auto;display:flex;justify-content:space-bet
         <code id="win">irm https://raw.githubusercontent.com/norman-AI-2025/SuaraTangan-ILMU/main/scripts/bootstrap-windows.ps1 | iex</code>
         <button data-copy="win" type="button" aria-live="polite">Copy Windows command</button>
       </div>
-      <p class="hint">Windows ML compatibility has not yet been verified on a judge's PC.</p>
+      <p class="hint">Windows laptops need compatible Python model packages. If setup fails, keep the terminal open and copy the first error.</p>
     </section>
   </div>
 
