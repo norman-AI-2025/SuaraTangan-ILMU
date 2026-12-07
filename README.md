@@ -30,7 +30,7 @@ Open <http://127.0.0.1:5173/frontend-design-ILMU/>. The launcher starts Vite and
 
 ### Optional ILMU setup
 
-Copy `.env.example` to `.env.local`, set `ILMU_API_KEY`, and restart the application. `ILMU_MODEL` defaults to `ilmu-mini-v3.3`. Keep the API key server-side and omit the `VITE_` prefix.
+The distributed `.env.local` supplies the project owner's ILMU key. The local launcher loads it automatically when the bootstrap commands start the app; users do not need to enter a key. This file must be included in the published repository for fresh clones to receive it. To use your own key instead, edit `.env.local` or set `ILMU_API_KEY` in your environment, then restart the application. `ILMU_MODEL` defaults to `ilmu-mini-v3.3`. Omit the `VITE_` prefix.
 
 BIM-to-text runs locally without an ILMU key. Text-to-BIM tries local translation first and can ask ILMU to interpret wording the local rules cannot resolve. The engine checks proposed meanings and signs before offering playback. ILMU receives submitted doctor text and translation context. Camera frames stay within the configured recognition service.
 
